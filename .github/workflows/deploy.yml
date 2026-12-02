@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+  pull_request:
 
 jobs:
   build:
@@ -12,35 +13,122 @@ jobs:
 
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
       - name: Setup Node
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
-          node-version: 16
+          node-version: 22
+          cache: npm
 
       - name: Install dependencies
         run: npm ci
 
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test (com cobertura mínima)
+        run: npm run test:coverage
+
+      - name: Guardar relatório de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: ./coverage/lcov.info
+          if-no-files-found: ignore
 
       - name: Build project
+        env:
+          # Projeto do GitHub Pages vive em /Portifolio/. Ao usar domínio próprio,
+          # apague esta variável (e ajuste VITE_SITE_URL).
+          VITE_BASE_PATH: /Portifolio/
+          # O login do admin e o conteúdo em runtime vivem no Supabase; os três
+          # valores são configuração pública do cliente (a chave anon é
+          # publishable), mas vão como secrets do repo para não ficarem no código.
+          # Sem eles, o painel /admin não passa do formulário de login.
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_ADMIN_API_URL: ${{ secrets.VITE_ADMIN_API_URL }}
         run: npm run build
 
+      # GitHub Pages devolve 404 para /about, /skills e /projects quando a URL é
+      # aberta direto. Servir o index como 404.html entrega o app e preserva o
+      # link para quem chega de fora (e para o crawler).
+      - name: Fallback de rotas (SPA)
+        run: cp dist/index.html dist/404.html
+
       - name: Upload production-ready build files
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: production-files
           path: ./dist
 
-   deploy:
-    name: Deploy
-    needs: build
+  e2e:
+    name: E2E (Playwright)
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main'
+    needs: build
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Instalar navegador do Playwright
+        run: npx playwright install --with-deps chromium
+
+      - name: Rodar os testes de ponta a ponta
+        run: npm run test:e2e
+
+      - name: Guardar relatório quando falhar
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: ./playwright-report
+          if-no-files-found: ignore
+
+  edge:
+    name: Edge Functions (Deno)
+    runs-on: ubuntu-latest
+
+    steps:
+      # O backend vive em supabase/functions (Deno) e tem testes próprios:
+      # sem este job, a validação de tipo e a suíte não rodavam em lugar nenhum.
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Lint das Edge Functions
+        run: deno lint --config supabase/functions/deno.json supabase/functions/api
+
+      - name: Testes do backend (deno test)
+        run: deno test --allow-all --config supabase/functions/deno.json supabase/functions/api
+
+  deploy:
+    name: Deploy
+    needs: [build, e2e]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
 
     steps:
       - name: Download artifact
-        uses: actions/download-artifact@v3
+        uses: actions/download-artifact@v4
         with:
           name: production-files
           path: ./dist

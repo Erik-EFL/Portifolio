@@ -12,6 +12,12 @@ dist
 dist-ssr
 *.local
 
+# Local environment: .env holds the Supabase client config and the optional
+# migration secrets. Only the placeholder file is versioned.
+.env
+.env.*
+!.env.example
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
@@ -23,3 +29,8 @@ dist-ssr
 *.sln
 *.sw?
 .vercel
+
+# Artefatos de teste (cobertura e Playwright)
+coverage
+playwright-report
+test-results

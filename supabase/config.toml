@@ -1,0 +1,8 @@
+# Supabase local/CLI config. O projeto real via `supabase link`; este arquivo
+# vale para `supabase start` (precisa Docker) e para regras de deploy.
+project_id = "portifolio"
+
+[functions.api]
+# O router faz o próprio CORS e autentica por rota: o gate de JWT global do
+# Supabase bloquearia os endpoints públicos (/rows, /resumes, pageview).
+verify_jwt = false
