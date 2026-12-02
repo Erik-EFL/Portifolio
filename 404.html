@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!--
+      O endereço público vem de PORTFOLIO_SITE_URL e é injetado aqui no build pelo
+      plugin `site-url` (vite.config.js). canonical, og:url e og:image precisam
+      ser absolutos, e o domínio pode mudar sem tocar em meta tag nenhuma.
+    -->
+    <title>Erik Ferreira Lima | Desenvolvedor Full Stack JavaScript</title>
+    <meta
+      name="description"
+      content="Portfólio de Erik Ferreira Lima, desenvolvedor full stack JavaScript: projetos em React, React Native, Node.js e TypeScript, habilidades e contato."
+    />
+    <link rel="canonical" href="https://erik-efl.github.io/Portifolio/" />
+    <meta name="author" content="Erik Ferreira Lima" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+
+    <!-- Open Graph (WhatsApp, LinkedIn, Facebook) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Erik Ferreira Lima" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta
+      property="og:title"
+      content="Erik Ferreira Lima | Desenvolvedor Full Stack JavaScript"
+    />
+    <meta
+      property="og:description"
+      content="Portfólio de Erik Ferreira Lima, desenvolvedor full stack JavaScript: projetos em React, React Native, Node.js e TypeScript, habilidades e contato."
+    />
+    <meta property="og:url" content="https://erik-efl.github.io/Portifolio/" />
+    <meta property="og:image" content="https://erik-efl.github.io/Portifolio/og-image.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Card com o nome Erik Ferreira Lima, desenvolvedor full stack, e a stack React, React Native, Node.js e TypeScript"
+    />
+
+    <!-- Twitter/X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="Erik Ferreira Lima | Desenvolvedor Full Stack JavaScript"
+    />
+    <meta
+      name="twitter:description"
+      content="Portfólio de Erik Ferreira Lima, desenvolvedor full stack JavaScript: React, React Native, Node.js e TypeScript."
+    />
+    <meta name="twitter:image" content="https://erik-efl.github.io/Portifolio/og-image.png" />
+    <meta
+      name="twitter:image:alt"
+      content="Card com o nome Erik Ferreira Lima, desenvolvedor full stack"
+    />
+
+    <!-- /Portifolio/ mantém os ícones certos tanto na raiz do domínio quanto
+         na subpasta do GitHub Pages -->
+    <!-- Dados estruturados: é o que permite o Google montar o painel da pessoa
+         (nome, cargo, perfis) em vez de tratar o site como uma página solta. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://erik-efl.github.io/Portifolio/#person",
+            "name": "Erik Ferreira Lima",
+            "alternateName": "Erik-FL",
+            "url": "https://erik-efl.github.io/Portifolio/",
+            "image": "https://erik-efl.github.io/Portifolio/og-image.png",
+            "jobTitle": "Desenvolvedor Full Stack",
+            "description": "Desenvolvedor full stack JavaScript: React, React Native, Node.js e TypeScript.",
+            "knowsLanguage": ["pt-BR", "en"],
+            "knowsAbout": [
+              "React",
+              "React Native",
+              "Node.js",
+              "TypeScript",
+              "JavaScript",
+              "Desenvolvimento web",
+              "Desenvolvimento mobile"
+            ],
+            "sameAs": [
+              "https://github.com/Erik-EFL",
+              "https://www.linkedin.com/in/erikferreiralima/",
+              "https://www.instagram.com/oi.erik.lima/"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://erik-efl.github.io/Portifolio/#website",
+            "url": "https://erik-efl.github.io/Portifolio/",
+            "name": "Erik Ferreira Lima",
+            "inLanguage": "pt-BR",
+            "publisher": { "@id": "https://erik-efl.github.io/Portifolio/#person" }
+          }
+        ]
+      }
+    </script>
+
+    <link rel="manifest" href="/Portifolio/manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="/Portifolio/image-512x512.svg" />
+    <link rel="shortcut icon" href="/Portifolio/image-512x512.ico" />
+    <link rel="apple-touch-icon" href="/Portifolio/image-192x192.png" />
+
+    <!-- Evita flash de tema errado antes do JS aplicar data-theme -->
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#FBFBFB" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1E1E1F" media="(prefers-color-scheme: dark)" />
+
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Erik-FL" />
+    <meta name="application-name" content="Erik-FL" />
+    <meta name="msapplication-TileColor" content="#1E1E1F" />
+    <meta name="msapplication-TileImage" content="/Portifolio/image-512x512.png" />
+    <script type="module" crossorigin src="/Portifolio/assets/index-Dt6tR78Z.js"></script>
+    <link rel="modulepreload" crossorigin href="/Portifolio/assets/rolldown-runtime-BWaJ3C7D.js">
+    <link rel="modulepreload" crossorigin href="/Portifolio/assets/vendor-f-S_iqeh.js">
+    <link rel="modulepreload" crossorigin href="/Portifolio/assets/vendor-react-D0u1HkT4.js">
+    <link rel="modulepreload" crossorigin href="/Portifolio/assets/vendor-router-BQ9RHRiO.js">
+    <link rel="modulepreload" crossorigin href="/Portifolio/assets/vendor-styled-hHsDlxmx.js">
+    <link rel="modulepreload" crossorigin href="/Portifolio/assets/vendor-query-CQiKVmA9.js">
+    <link rel="modulepreload" crossorigin href="/Portifolio/assets/vendor-supabase-Bnx7lmgR.js">
+    <link rel="stylesheet" crossorigin href="/Portifolio/assets/vendor-BT0Vjsp1.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
