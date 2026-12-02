@@ -2,11 +2,11 @@ import type { TLanguage } from '@/@types/portfolio.entity'
 
 /**
  * Endereço público do site. O default é o endereço do GitHub Pages; defina
- * VITE_SITE_URL para usar domínio próprio. canonical, og:url e sitemap saem
+ * PORTFOLIO_SITE_URL para usar domínio próprio. canonical, og:url e sitemap saem
  * daqui — por isso tudo é absoluto.
  */
 export const SITE_URL = (
-  import.meta.env.VITE_SITE_URL || 'https://erik-efl.github.io/Portifolio'
+  import.meta.env.PORTFOLIO_SITE_URL || 'https://erik-efl.github.io/Portifolio'
 ).replace(/\/+$/, '')
 
 export const SITE_NAME = 'Erik Ferreira Lima'

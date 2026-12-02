@@ -92,8 +92,8 @@ describe('trackPageView', () => {
   beforeEach(() => {
     fetchMock.mockClear()
     vi.stubGlobal('fetch', fetchMock)
-    vi.stubEnv('VITE_ADMIN_API_URL', 'https://api.example.com/')
-    vi.stubEnv('VITE_ANALYTICS', 'on')
+    vi.stubEnv('PORTFOLIO_ADMIN_API_URL', 'https://api.example.com/')
+    vi.stubEnv('PORTFOLIO_ANALYTICS', 'on')
   })
 
   it('envia um POST com rota, idioma e identificador', async () => {
@@ -120,7 +120,7 @@ describe('trackPageView', () => {
   })
 
   it('não envia nada quando não há API configurada', async () => {
-    vi.stubEnv('VITE_ADMIN_API_URL', '')
+    vi.stubEnv('PORTFOLIO_ADMIN_API_URL', '')
     await trackPageView({ path: 'home', language: 'ptBR' })
     expect(fetchMock).not.toHaveBeenCalled()
   })

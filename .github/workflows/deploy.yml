@@ -49,10 +49,11 @@ jobs:
           # O login do admin e o conteúdo em runtime vivem no Supabase; os três
           # valores são configuração pública do cliente (a chave anon é
           # publishable), mas vão como secrets do repo para não ficarem no código.
-          # Sem eles, o painel /admin não passa do formulário de login.
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          VITE_ADMIN_API_URL: ${{ secrets.VITE_ADMIN_API_URL }}
+          # Sem eles, o painel /admin não passa do formulário de login. O nome
+          # dos secrets tem que casar com o envPrefix PORTFOLIO_ do vite.config.js.
+          PORTFOLIO_SUPABASE_URL: ${{ secrets.PORTFOLIO_SUPABASE_URL }}
+          PORTFOLIO_SUPABASE_ANON_KEY: ${{ secrets.PORTFOLIO_SUPABASE_ANON_KEY }}
+          PORTFOLIO_ADMIN_API_URL: ${{ secrets.PORTFOLIO_ADMIN_API_URL }}
         run: npm run build
 
       # GitHub Pages devolve 404 para /about, /skills e /projects quando a URL é

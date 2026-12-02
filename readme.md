@@ -158,7 +158,7 @@ prettier nos arquivos staged) e `npm run typecheck` antes de cada commit.
 
 ## 🔍 SEO e compartilhamento
 
-- **Endereço público em um lugar só**: `VITE_SITE_URL` (default
+- **Endereço público em um lugar só**: `PORTFOLIO_SITE_URL` (default
   `https://erik-efl.github.io/Portifolio`). O build injeta esse valor em
   `canonical`, `og:url` e `og:image` (todos precisam ser absolutos) pelo plugin
   `site-url` do `vite.config.js`. Trocar de domínio = mudar a variável.
@@ -184,7 +184,7 @@ prettier nos arquivos staged) e `npm run typecheck` antes de cada commit.
 - **JSON-LD** `Person` + `WebSite` no `index.html` (nome, cargo, stack e
   `sameAs` dos perfis) — é o que permite o Google montar o painel da pessoa.
 - **`dist/sitemap.xml`** é gerado no build pelo plugin `sitemap` (as 4 rotas
-  públicas, com `lastmod`); em `public/` ele não poderia usar `VITE_SITE_URL`.
+  públicas, com `lastmod`); em `public/` ele não poderia usar `PORTFOLIO_SITE_URL`.
   Envie em Search Console → Sitemaps, já que o `robots.txt` da subpasta é
   ignorado.
 
@@ -310,14 +310,15 @@ Rotas da API (mesmo contrato da API anterior): `GET /api/session`,
 6. No front, preencha no `.env` (ou `.env.local`):
 
    ```dotenv
-   VITE_SUPABASE_URL=https://<project-ref>.supabase.co
-   VITE_SUPABASE_ANON_KEY=<chave anon/publishable>
-   VITE_ADMIN_API_URL=https://<project-ref>.supabase.co/functions/v1/api
+   PORTFOLIO_SUPABASE_URL=https://<project-ref>.supabase.co
+   PORTFOLIO_SUPABASE_ANON_KEY=<chave anon/publishable>
+   PORTFOLIO_ADMIN_API_URL=https://<project-ref>.supabase.co/functions/v1/api
    ```
 
-`VITE_*` são configuração pública do cliente (a chave anon é pública por
-desenho — quem autoriza escrita é o servidor). Nunca coloque a service role
-(`sb_secret_...`) em `VITE_*`: o Vite publica esses valores no bundle.
+   `PORTFOLIO_*` são configuração pública do cliente (a chave anon é pública por
+   desenho — quem autoriza escrita é o servidor). O `envPrefix: 'PORTFOLIO_'` do
+   `vite.config.js` define o que o Vite publica no bundle: nunca coloque a
+   service role (`sb_secret_...`) em `PORTFOLIO_*` (nem em outra env de cliente).
 
 ### Conteúdo: modelo relacional (6 tabelas)
 
@@ -421,8 +422,8 @@ supabase start          # exige Docker; sobe Postgres/Auth/Storage/API no 127.0.
 supabase functions serve api
 ```
 
-E aponte o front para o local (`VITE_ADMIN_API_URL=http://127.0.0.1:54321/functions/v1/api`
-e os `VITE_SUPABASE_*` da stack local — o `supabase start` os imprime). O router
+E aponte o front para o local (`PORTFOLIO_ADMIN_API_URL=http://127.0.0.1:54321/functions/v1/api`
+e os `PORTFOLIO_SUPABASE_*` da stack local — o `supabase start` os imprime). O router
 da function rotiona igual local e hosted (desconta o prefixo `/functions/v1/api`).
 
 Para publicar uma mudança no backend:
@@ -432,7 +433,7 @@ supabase functions deploy api
 ```
 
 O front é publicado no GitHub Pages pelo `deploy.yml`. Em qualquer hospedagem
-estática, configure a URL exata da function no front (`VITE_ADMIN_API_URL`) e
+estática, configure a URL exata da function no front (`PORTFOLIO_ADMIN_API_URL`) e
 inclua a origem final do site em `CORS_ALLOWED_ORIGINS` (um por ambiente, sem
 curingas). Os logs ficam em **Dashboard → Edge Functions → api → Logs**.
 

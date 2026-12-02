@@ -36,9 +36,9 @@ export interface ResumeAvailability {
 export const RESUME_AVAILABILITY_QUERY_KEY = ['resume-availability'] as const
 
 const getApiBaseUrl = (): string => {
-  const apiUrl = import.meta.env.VITE_ADMIN_API_URL
+  const apiUrl = import.meta.env.PORTFOLIO_ADMIN_API_URL
   if (!apiUrl)
-    throw new Error('Admin API is not configured: set VITE_ADMIN_API_URL.')
+    throw new Error('Admin API is not configured: set PORTFOLIO_ADMIN_API_URL.')
   return apiUrl.replace(/\/+$/, '')
 }
 
@@ -212,7 +212,7 @@ export const uploadResume = async (
 }
 
 export const getResumeUrl = (language: TLanguage): string | undefined => {
-  const apiUrl = import.meta.env.VITE_ADMIN_API_URL
+  const apiUrl = import.meta.env.PORTFOLIO_ADMIN_API_URL
   return apiUrl
     ? `${apiUrl.replace(/\/+$/, '')}/api/resumes/${language}`
     : undefined
@@ -238,7 +238,7 @@ export const downloadResume = async (language: TLanguage): Promise<void> => {
   const resumeUrl = getResumeUrl(language)
   if (!resumeUrl) {
     throw new Error(
-      'Resume downloads are not configured: set VITE_ADMIN_API_URL.'
+      'Resume downloads are not configured: set PORTFOLIO_ADMIN_API_URL.'
     )
   }
 

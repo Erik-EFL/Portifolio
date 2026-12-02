@@ -34,7 +34,7 @@ import {
  */
 
 export function parseRoute(pathname: string): string {
-  // O front chama `${VITE_ADMIN_API_URL}/api/...`; na edge a URL completa é
+  // O front chama `${PORTFOLIO_ADMIN_API_URL}/api/...`; na edge a URL completa é
   // /functions/v1/api/api/... — desconta o prefixo de deploy e, por segurança,
   // qualquer "/api" inicial repetido, então dev/hosted rotam igual.
   let path = pathname.replace(/^\/functions\/v1\/[^/]+/, "");

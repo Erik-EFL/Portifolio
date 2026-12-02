@@ -283,7 +283,7 @@ export const AnalyticsPanel = () => {
               <div className={styles.notice}>
                 Ainda não há acessos registrados. A contagem só começa quando o
                 site publicado estiver apontando para esta API (
-                <code>VITE_ADMIN_API_URL</code>) e rodando em produção.
+                <code>PORTFOLIO_ADMIN_API_URL</code>) e rodando em produção.
               </div>
             )}
         </div>

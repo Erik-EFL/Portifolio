@@ -92,7 +92,7 @@ comment on table public.content_rows is
 
 -- Opcional: leitura pública direta do Postgres pelo front (sem passar pela
 -- function). O site continua lendo via function por padrão; descomente junto
--- com o uso de VITE_SUPABASE_URL/VITE_SUPABASE_ANON_KEY no front:
+-- com o uso de PORTFOLIO_SUPABASE_URL/PORTFOLIO_SUPABASE_ANON_KEY no front:
 -- create policy "conteudo leitura publica"
 --   on public.content_rows for select to anon using (true);
 

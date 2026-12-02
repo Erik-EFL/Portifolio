@@ -170,8 +170,8 @@ const About = () => {
         {!portugueseResume && !availabilityQuery.error && (
           <PageMessage role='status'>
             {language === 'ptBR'
-              ? 'Downloads de currículo indisponíveis: configure VITE_ADMIN_API_URL.'
-              : 'Resume downloads unavailable: configure VITE_ADMIN_API_URL.'}
+              ? 'Downloads de currículo indisponíveis: configure PORTFOLIO_ADMIN_API_URL.'
+              : 'Resume downloads unavailable: configure PORTFOLIO_ADMIN_API_URL.'}
           </PageMessage>
         )}
       </Main>

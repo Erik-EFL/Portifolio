@@ -2,7 +2,7 @@ import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import { fileURLToPath } from 'node:url'
 
-// Endereço público do site quando VITE_SITE_URL não está definido.
+// Endereço público do site quando PORTFOLIO_SITE_URL não está definido.
 const DEFAULT_SITE_URL = 'https://erik-efl.github.io/Portifolio'
 
 // Substitui %SITE_URL% no index.html: canonical, og:url e og:image têm que ser
@@ -16,7 +16,7 @@ const siteUrlPlugin = siteUrl => ({
 const SITEMAP_ROUTES = ['/', '/about', '/skills', '/projects']
 
 // robots.txt também sai do build: o Sitemap citado tem que ser o mesmo
-// endereço público que o sitemap usa (VITE_SITE_URL), então não pode viver
+// endereço público que o sitemap usa (PORTFOLIO_SITE_URL), então não pode viver
 // em public/ com endereço fixo.
 const robotsPlugin = siteUrl => ({
   name: 'robots',
@@ -33,7 +33,7 @@ Sitemap: ${siteUrl}/sitemap.xml
   }
 })
 
-// Sitemap gerado no build: em public/ ele não poderia usar VITE_SITE_URL e
+// Sitemap gerado no build: em public/ ele não poderia usar PORTFOLIO_SITE_URL e
 // sairia com URL errada ao trocar de domínio.
 const sitemapPlugin = siteUrl => ({
   name: 'sitemap',
@@ -62,13 +62,23 @@ ${urls}
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
-  const siteUrl = (env.VITE_SITE_URL || DEFAULT_SITE_URL).replace(/\/+$/, '')
+  // As envs do CLIENTE usam o prefixo `PORTFOLIO_` (envPrefix abaixo). O fallback
+  // VITE_* é legado: mantém deploys configurados antes da renomeação
+  // funcionando até serem atualizados.
+  const siteUrl = (
+    env.PORTFOLIO_SITE_URL || env.VITE_SITE_URL || DEFAULT_SITE_URL
+  ).replace(/\/+$/, '')
   // Projeto no GitHub Pages mora em subpasta (/Portifolio/); domínio próprio
   // mora na raiz. Quem decide é o ambiente de deploy, não o código.
   const base = env.VITE_BASE_PATH || '/'
 
   return {
     base,
+    // Prefixo das envs expostas ao cliente via import.meta.env: PORTFOLIO_*.
+    // Sem prefixo compatível a variável existe no processo mas NUNCA chega ao
+    // bundle — mudar o nome aqui e não no painel de envs da plataforma quebra
+    // tudo em silêncio (banner "not configured").
+    envPrefix: 'PORTFOLIO_',
     // Em teste o plugin de react-refresh injeta $RefreshSig$ e quebra o import
     // dos módulos; o esbuild já transforma o JSX pelo tsconfig.
     plugins:
