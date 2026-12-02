@@ -8,6 +8,8 @@ export interface GrayscaleInterface {
   50: string
   60: string
   70: string
+  /** Paso fino entre 70 e 80: muteado de dark ≥ 4.5:1 sobre `#333`. */
+  75: string
   80: string
   90: string
   100: string

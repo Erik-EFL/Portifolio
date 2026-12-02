@@ -46,6 +46,13 @@ jobs:
           # Projeto do GitHub Pages vive em /Portifolio/. Ao usar domínio próprio,
           # apague esta variável (e ajuste VITE_SITE_URL).
           VITE_BASE_PATH: /Portifolio/
+          # O login do admin e o conteúdo em runtime vivem no Supabase; os três
+          # valores são configuração pública do cliente (a chave anon é
+          # publishable), mas vão como secrets do repo para não ficarem no código.
+          # Sem eles, o painel /admin não passa do formulário de login.
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_ADMIN_API_URL: ${{ secrets.VITE_ADMIN_API_URL }}
         run: npm run build
 
       # GitHub Pages devolve 404 para /about, /skills e /projects quando a URL é
@@ -92,29 +99,26 @@ jobs:
           path: ./playwright-report
           if-no-files-found: ignore
 
-  functions:
-    name: Functions
+  edge:
+    name: Edge Functions (Deno)
     runs-on: ubuntu-latest
 
     steps:
-      # Os testes do backend (node --test) não rodavam em lugar nenhum.
+      # O backend vive em supabase/functions (Deno) e tem testes próprios:
+      # sem este job, a validação de tipo e a suíte não rodavam em lugar nenhum.
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
         with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: functions/package-lock.json
+          deno-version: v2.x
 
-      - name: Install dependencies
-        working-directory: functions
-        run: npm ci
+      - name: Lint das Edge Functions
+        run: deno lint --config supabase/functions/deno.json supabase/functions/api
 
-      - name: Build + testes do backend
-        working-directory: functions
-        run: npm test
+      - name: Testes do backend (deno test)
+        run: deno test --allow-all --config supabase/functions/deno.json supabase/functions/api
 
   deploy:
     name: Deploy

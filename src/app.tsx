@@ -10,6 +10,7 @@ import Header from './components/Header/Header'
 import { useTheme } from './context/theme.context'
 import ErrorScreen from './pages/error-page/index'
 import { useLanguage } from './store/language.store'
+import { ErrorBanner } from './app.style'
 
 /**
  * Uma rota por chunk: sem isso o build saía num único arquivo de 1.1 MB que
@@ -78,17 +79,19 @@ function RootLayout() {
         </SrOnly>
       )}
       {error && (
-        <p role='alert'>
+        <ErrorBanner role='alert'>
           Portfolio API unavailable; showing local fallback.{' '}
           {error instanceof Error ? error.message : 'Unknown loading error.'}{' '}
           <button type='button' onClick={() => void retry()}>
             Retry
           </button>
-        </p>
+        </ErrorBanner>
       )}
-      <Suspense fallback={<PageFallback />}>
-        <Outlet />
-      </Suspense>
+      <main>
+        <Suspense fallback={<PageFallback />}>
+          <Outlet />
+        </Suspense>
+      </main>
       <NavMobile />
       <Footer toggleTheme={switchTheme} />
     </>

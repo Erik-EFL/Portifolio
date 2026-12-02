@@ -2,9 +2,8 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   AdminAuthUser,
-  signInWithEmailPassword,
-  signInWithGoogle
-} from '@/services/firebase-auth.service'
+  signInWithEmailPassword
+} from '@/services/supabase-auth.service'
 import { useAdminAuthStore } from '@/store/admin-auth.store'
 import { displayError } from '@/utils/display-error'
 import styles from './Admin.module.css'
@@ -32,20 +31,6 @@ export const SignInForm = () => {
     }
   }
 
-  const handleGoogleSignIn = async () => {
-    setError('')
-    setIsSubmitting(true)
-
-    try {
-      const user: AdminAuthUser = await signInWithGoogle()
-      setUser(user)
-    } catch (reason) {
-      setError(displayError(reason))
-    } finally {
-      setIsSubmitting(false)
-    }
-  }
-
   return (
     <main className={styles.authShell}>
       <section className={styles.authCard} aria-labelledby='admin-signin-title'>
@@ -58,7 +43,7 @@ export const SignInForm = () => {
               Acesso administrativo
             </h1>
             <p className={styles.authSub}>
-              Entre com uma conta habilitada no Firebase Authentication.
+              Entre com uma conta habilitada no Supabase Authentication.
             </p>
           </div>
         </div>
@@ -102,14 +87,6 @@ export const SignInForm = () => {
               disabled={isSubmitting}
             >
               {isSubmitting ? 'Entrando…' : 'Entrar'}
-            </button>
-            <button
-              className={`${styles.btn} ${styles.btnSubtle}`}
-              type='button'
-              disabled={isSubmitting}
-              onClick={() => void handleGoogleSignIn()}
-            >
-              Continuar com Google
             </button>
           </div>
           {error && (

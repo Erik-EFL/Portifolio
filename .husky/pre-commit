@@ -1,4 +1,10 @@
 # Verificação rápida antes do commit: só os arquivos staged passam por
 # eslint --fix + prettier; o typecheck é do projeto inteiro (tsc não aceita
 # arquivo isolado sem perder o tsconfig).
-npx lint-staged && npm run typecheck
+# Tudo via node direto, de propósito: o Windows bloquea o cygpath.exe do Git
+# instalado em Program Files (política de Controle de Aplicativo, WinError
+# 4551) e o script-shell do npm é o git-bash — todo shim de .bin chama
+# cygpath, recebe basedir vazia e o node procura o módulo no lugar errado
+# (commit quebra). Chamando node com caminho relativo, nenhum shim entra no
+# caminho.
+node node_modules/lint-staged/bin/lint-staged.js && node node_modules/@typescript/native/bin/tsc --noEmit

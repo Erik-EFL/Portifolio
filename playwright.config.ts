@@ -25,7 +25,9 @@ export default defineConfig({
     video: 'off'
   },
   webServer: {
-    command: `npm run build && npm run preview -- --port ${PORT} --strictPort`,
+    // --host 127.0.0.1: o preview do Vite 8 em Node novo pode bindar só o [::1]
+    // (IPv6), e o baseURL aqui é 127.0.0.1 — sem isso o Playwright não conecta.
+    command: `npm run build && npm run preview -- --port ${PORT} --host 127.0.0.1 --strictPort`,
     url: baseURL,
     reuseExistingServer: !CI,
     timeout: 180_000

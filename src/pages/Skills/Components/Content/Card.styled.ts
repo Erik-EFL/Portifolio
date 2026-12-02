@@ -192,22 +192,29 @@ export const Dot = styled.span<IDotProps>`
 `
 
 /**
- * Estrelas da nota. Eram `<Rating readOnly>` do MUI (que pinta 5 ícones SVG e
- * expõe `role="img"`); aqui são 5 glifos no mesmo contrato de acessibilidade.
+ * Etiqueta de nível. Substituiu as estrelas (5 glifos com `role="img"` e
+ * aria-label "5 Stars"): a palavra equivalente lê direto no leitor de tela e
+ * dispensa inferência. O `level` numérico 1–5 continua o dado no banco e no
+ * painel — a conversão para Básico/Intermediário/Avançado é só de leitura.
  */
-export const RatingStars = styled.span`
-  display: inline-flex;
-  gap: 1px;
-  flex-shrink: 0;
+export const SkillBadge = styled.span`
+  /* largura única para todas: o min-width cobre a etiqueta mais larga
+     (INTERMEDIÁRIO) na fonte mais larga do stack (Inter ≈ 9,28em de texto +
+     letter-spacing 0,06em por caractere) e as curtas centrarão; inline-block
+     porque min-width não vale para inline */
+  display: inline-block;
+  min-width: 9.3em;
+  text-align: center;
+  box-sizing: content-box;
+  padding: 0.22rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid ${({ theme }) => glass(theme).border};
   color: ${DECORATION};
-  font-size: 1.25rem;
-  line-height: 1;
-`
-
-/** Estrela vazia: mesma célula, sem preenchimento. */
-export const RatingStar = styled.span<{ $filled: boolean }>`
-  color: ${DECORATION};
-  opacity: ${({ $filled }) => ($filled ? 1 : 0.35)};
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.2;
 `
 
 /** Moldura do conteúdo: 900px (era `<Container maxWidth={false} sx={{maxWidth}}>`). */

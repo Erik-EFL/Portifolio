@@ -64,14 +64,14 @@ Além do outras bibliotecas, como o React Router Dom, para a navegação entre a
   - Aplicar atomic design
   - Criar easter eggs na página
   - ~~Criar uma página de contato/ About me~~ (feito: `/about`)
-  - ~~Criar area de admin~~ (feito: `/admin`, com login Firebase)
+  - ~~Criar area de admin~~ (feito: `/admin`, com login Supabase)
   - ~~Aplicar testes unitários~~ (feito: Vitest, ver "Testes")
 - Back-end
 
-  - ~~Criar uma api para armazenar os dados dos projetos~~ (feito: Functions + tabela de conteúdo)
+  - ~~Criar uma api para armazenar os dados dos projetos~~ (feito: Supabase Edge Functions + Postgres)
   - Criar testes de integração
   - ~~Criar testes E2E~~ (feito: Playwright, ver "Testes")
-  - ~~Aplicar testes unitários~~ (feito: `node --test` em `functions/`)
+  - ~~Aplicar testes unitários~~ (feito: Vitest no front; `deno test` no backend)
 
     <br />
   </details>
@@ -86,13 +86,16 @@ src/
                           Skeleton, Toggle, Input, ErrorBoundary
   store/language.store.ts Zustand + react-query: idioma e conteúdo do portfólio
   services/               admin-api (tabela de conteúdo), portfolio-data
-                          (merge + localização), firebase-auth
+                          (merge + localização), supabase-auth
   context/theme.context   tema claro/escuro persistido em localStorage
   Styles/                 tokens (grayscale/goldenPalette/semantic), temas e
                           GlobalStyle
   constant/Data/data.json conteúdo estático usado como fallback da API
 e2e/                      testes de ponta a ponta (Playwright)
-functions/                backend Firebase (Functions + tabela do appbackend)
+supabase/
+  functions/api/          backend: Edge Function única (Deno) — rows, resumes,
+                          analytics, session
+  migrations/             SQL do projeto (conteúdo, analytics, bucket)
 ```
 
 As seções de texto (`home`, `about`, `navigation`, ...) guardam um bloco por
@@ -114,13 +117,14 @@ bem-sucedido em `/admin`, o painel lê e grava essas mesmas linhas.
 
 ## 🧪 Testes
 
-| Comando                 | O que roda                                             |
-| ----------------------- | ------------------------------------------------------ |
-| `npm run test`          | unitários (Vitest + Testing Library, jsdom)            |
-| `npm run test:coverage` | unitários com cobertura e **piso que falha o build**   |
-| `npm run test:e2e`      | ponta a ponta (Playwright: desktop 1400×900 e Pixel 5) |
-| `npm run test:e2e:ui`   | mesma suíte com a interface do Playwright              |
-| `npm run verify`        | typecheck + lint + testes + build (o que a CI roda)    |
+| Comando                 | O que roda                                                 |
+| ----------------------- | ---------------------------------------------------------- |
+| `npm run test`          | unitários (Vitest + Testing Library, jsdom)                |
+| `npm run test:coverage` | unitários com cobertura e **piso que falha o build**       |
+| `npm run test:edge`     | backend (`deno test` em `supabase/functions/`)             |
+| `npm run test:e2e`      | ponta a ponta (Playwright: desktop 1400×900 e Pixel 5)     |
+| `npm run test:e2e:ui`   | mesma suíte com a interface do Playwright                  |
+| `npm run verify`        | typecheck + lint + testes + edge + build (o que a CI roda) |
 
 - Os e2e sobem o build de produção (`vite build` + `vite preview` na :4173) e
   interceptam as APIs: a do admin responde 503 (para exercitar o fallback) e a
@@ -131,7 +135,8 @@ bem-sucedido em `/admin`, o painel lê e grava essas mesmas linhas.
 - O piso de cobertura (`vite.config.js`) é o número real medido: ~32% de
   linhas. Módulos só de estilo (`*.style.ts`, `*.styled.ts`, `src/Styles`) não
   entram no cálculo — não têm ramificação e são cobertos pelos e2e.
-- O backend tem seus próprios testes (`cd functions && npm test`, `node --test`).
+- O backend tem seus próprios testes (`npm run test:edge`, `deno test` em
+  `supabase/functions/`; a CI roda também `deno lint`).
 
 ## 🔧 Scripts
 
@@ -143,9 +148,9 @@ npm run typecheck      # tsc --noEmit (inclui e2e/)
 npm run lint           # eslint, 0 warnings permitidos
 npm run lint:fix       # eslint --fix
 npm run format         # prettier
-npm run functions:build        # compila functions/
-npm run firebase:deploy:functions
-npm run supabase:sync          # espelha o conteúdo no Supabase (--dry-run, --prune)
+npm run test:edge      # deno test do backend (supabase/functions/api)
+npm run supabase:sync  # migra/compara conteúdo do appbackend (legado) no espelho jsonb
+npm run supabase:seed-tables  # povoa as tabelas normalizadas (content_rows/data.json → tabelas)
 ```
 
 O hook de pré-commit (`.husky/pre-commit`) roda `lint-staged` (eslint --fix +
@@ -204,13 +209,9 @@ prettier nos arquivos staged) e `npm run typecheck` antes de cada commit.
   build, com o `lcov` publicado como artefato.
 - **E2E**: instala o chromium e roda `npm run test:e2e`; guarda o relatório se
   falhar.
-- **Functions**: `npm ci` + `npm test` dentro de `functions/`.
+- **Edge Functions**: setup-deno → `deno lint` + `deno test` em
+  `supabase/functions/`.
 - **Deploy**: depois de build e e2e, publica `dist/` no GitHub Pages.
-
-Os workflows `firebase-hosting-merge.yml` / `firebase-hosting-pull-request.yml`
-foram gerados pelo Firebase CLI e hoje **não têm alvo**: `firebase.json` não tem
-bloco `hosting`. Enquanto isso for verdade, eles não devem ser considerados o
-deploy oficial (o do GitHub Pages é).
 
   <br />
 
@@ -244,159 +245,196 @@ deploy oficial (o do GitHub Pages é).
 
 ##
 
-## Firebase Functions: configuração local e deploy
+## Supabase: Auth, banco e Edge Functions
 
-### Firestore e Storage: o que é usado de verdade
+O backend inteiro vive no Supabase (não há mais Firebase):
 
-- **Firestore não é usado.** O conteúdo do portfólio vive no appbackend
-  (`https://v1.appbackend.io/v1/rows`), acessado pela Cloud Function; o cliente
-  só usa o Firebase para **Auth** (login do admin). `firestore.rules` nega tudo
-  — o Admin SDK não passa por regra, então nada depende delas. Se você habilitou
-  o banco pelo `firebase init`, o "modo de teste" (aberto até 2026-12-17) foi
-  trocado por esta regra; se não usar para nada, pode apagar o banco no console.
-- **Storage é usado**, só para os currículos (`resumes/ptBR.pdf` e
-  `resumes/enUS.pdf`), sempre pela Function. `storage.rules` também nega acesso
-  direto do navegador.
-- Verificação feita no emulador: Admin SDK grava e lê; cliente anônimo recebe
-  **403** nos dois serviços.
-- Deploy das regras: `firebase deploy --only firestore:rules,storage` (o Storage
-  só aceita depois que o bucket existir no console).
+| Funcionalidade                          | Serviço                                                 |
+| --------------------------------------- | ------------------------------------------------------- |
+| Login do admin (email/senha)            | Supabase Auth (`@supabase/supabase-js`)                 |
+| Conteúdo do portfólio (`/api/rows`)     | Postgres — 6 tabelas normalizadas (ver modelo abaixo)   |
+| Contadores de acesso (`/api/analytics`) | Postgres — `analytics_daily` + `analytics_visitor_days` |
+| Currículos (PDF)                        | Storage — bucket privado `resume`                       |
+| API `/api/*`                            | Edge Function única (`supabase/functions/api`, Deno)    |
 
-### Currículos (PDF): Supabase principal, Firebase cópia
+A Edge Function é a única que fala com o banco (service role); o navegador
+autentica no Supabase Auth e manda o JWT para a API, que verifica assinatura
+(`SUPABASE_JWT_SECRET`, HS256 — ou JWKS em projetos com chave assimétrica),
+exige **email confirmado** e confere o email em `ADMIN_EMAILS`. Ocultar rotas na
+interface não é controle de acesso: toda escrita é autorizada no servidor.
 
-Os uploads de currículo gravam em `resumes/ptBR.pdf` e `resumes/enUS.pdf` no
-bucket `resume` do **Supabase Storage** — é a fonte principal. O Firebase Storage
-recebe uma cópia best-effort: se o bucket não existir ou estiver fora, o upload
-continua respondendo 200 (a falha da cópia vai para o log, com o nome do bucket
-tentado). O download (`/api/resumes/<idioma>`) tenta o Supabase primeiro e cai no
-Firebase se o objeto não estiver lá, devolvendo `X-Resume-Source` com a origem.
+Rotas da API (mesmo contrato da API anterior): `GET /api/session`,
+`GET/POST/PUT/DELETE /api/rows` (+ `/:id`), `GET/POST /api/resumes/*`,
+`GET /api/analytics`, `POST /api/analytics/pageview`.
 
-Por isso **o upload local não depende do emulador de Storage**: com
-`SUPABASE_SECRET_KEY` no `functions/.secret.local` o PDF vai para o Supabase real
-e a cópia no Firebase falha em silêncio. Sem as secrets do Supabase, o Firebase
-volta a ser o único destino — e aí, em `--only functions,auth`, o Admin SDK chama
-`storage.googleapis.com` com o bucket `demo-project.appspot.com`, que não existe,
-e o painel mostra `Resume service is unavailable`.
+### Preparar o projeto Supabase (uma vez)
 
-A cópia no Firebase resolve o bucket nesta ordem: `RESUME_STORAGE_BUCKET`
-(opcional) → `storageBucket` do `FIREBASE_CONFIG` injetado pelo Firebase → padrão
-do Admin SDK. Em produção, habilite o Storage no Console (o bucket passa a ser
-`<projeto>.firebasestorage.app`) para a cópia existir.
-
-### Preparar o projeto Firebase
-
-1. Crie ou selecione um projeto no [Firebase Console](https://console.firebase.google.com/).
-2. Em **Authentication → Sign-in method**, habilite **Email/Password**.
-3. Crie o usuário administrador em **Authentication → Users → Add user**. Adicione o email exato à configuração `ADMIN_EMAILS` das Functions. A autorização administrativa deve ser validada no backend; ocultar rotas na interface não é controle de acesso.
-4. Em **Storage**, crie/ative o bucket do projeto e copie o valor do bucket para `VITE_FIREBASE_STORAGE_BUCKET`.
-5. Registre um app Web no Firebase Console e copie a configuração pública para a raiz `.env` com base em `.env.example`.
-6. Configure a região das Functions no backend; os exemplos abaixo usam `us-central1`.
-
-Os campos `VITE_FIREBASE_*` são configuração pública do SDK Web, não credenciais de servidor. Nunca coloque chaves de service account, `APPBACKEND_COLLECTION_ID` ou outros segredos em variáveis `VITE_*`: o Vite publica esses valores no bundle do navegador.
-
-### Configuração privada das Functions
-
-Copie `functions/.env.example` para `functions/.env.<project-id>` e defina os emails administrativos e origens permitidas. `ADMIN_EMAILS` é uma lista separada por vírgulas. `CORS_ALLOWED_ORIGINS` precisa conter as origens exatas (scheme, host e porta), sem caminho nem wildcard; inclua `http://localhost:5173` e `http://127.0.0.1:5173` para desenvolvimento local.
-
-Configure `APPBACKEND_COLLECTION_ID` exclusivamente como secret do Firebase Functions/Secret Manager:
-
-```sh
-firebase functions:secrets:set APPBACKEND_COLLECTION_ID --project <project-id>
-```
-
-O comando solicita o valor sem colocá-lo na linha de comando. O backend precisa associar esse secret às Functions que o usam. Para emuladores locais, crie `functions/.secret.local` com os três secrets que a Function consome; não o versione nem compartilhe:
-
-```dotenv
-APPBACKEND_COLLECTION_ID=<valor-local>
-ADMIN_EMAILS=seu.email@exemplo.com
-CORS_ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
-```
-
-`APPBACKEND_COLLECTION_ID` é o id da tabela no appbackend.io: 12 caracteres alfanuméricos, copiado do painel da tabela. Um valor com outro formato faz o backend de conteúdo responder `404 Table document not found`, que aparece no app como `Admin API request failed (404)`.
-
-### Contrato da tabela de conteúdo
-
-A tabela guarda uma linha por seção, com as colunas `key` (nome da seção) e `value` (JSON da seção). As colunas são criadas no primeiro POST. O backend já absorve as particularidades do serviço:
-
-- `GET /v1/rows/{tabela}` responde `{ data, page, count, perPage }` e pagina de 100 em 100; a Function desembrulha e segue as páginas, devolvendo um array para o app.
-- Leituras passam por CDN: toda requisição de leitura leva um `_=<timestamp>` para não servir conteúdo velho depois de salvar ou excluir.
-- Escritas são eventualmente consistentes: a linha criada volta no POST, e o painel usa essa resposta para atualizar o cache (senão um segundo "Salvar" criaria duplicata). Exclusões somem da listagem em alguns segundos — confirme pelo `GET /v1/rows/{tabela}/{_id}`, que responde 400 `Not found` quando a linha já saiu.
-
-Sem esse arquivo a Function responde `503 CORS_NOT_CONFIGURED` e o navegador mostra apenas `Failed to fetch`, porque nenhuma resposta com erro de configuração passa pelo CORS.
-
-### Redundância no Supabase (conteúdo e currículos)
-
-Os papéis são diferentes por tipo de dado:
-
-**Conteúdo** — o appbackend.io continua primário e o Supabase guarda a cópia:
-
-- toda escrita (`POST`/`PUT`/`DELETE` em `/api/rows`) é replicada na tabela `public.content_rows` (uma linha por seção, `id` = `_id` do appbackend);
-- `GET /api/rows` e `GET /api/rows/:id` caem no espelho quando o appbackend responde 5xx/timeout, com o header `X-Content-Source: supabase`. Um 404 ou 409 da fonte primária **não** cai no espelho: são respostas legítimas, e trocá-las por uma cópia velha esconderia o problema;
-- falha do espelho é registrada no log e não derruba a resposta: o conteúdo já está salvo na fonte primária e o script de sincronização reconcilia depois.
-
-**Currículos (PDF)** — o **Supabase Storage é o principal** e o Firebase Storage é a cópia:
-
-- o upload grava primeiro em `resume/resumes/<idioma>.pdf` (bucket privado) e só responde 200 depois disso; a cópia no Firebase é best-effort e falha só no log;
-- `/api/resumes/<idioma>` tenta o Supabase, depois o Firebase, e informa a origem em `X-Resume-Source`;
-- `/api/resumes` (disponibilidade) soma as duas fontes, então o painel e a página About continuam corretos se uma delas estiver fora.
-
-Nada disso existe sem as duas secrets no servidor (`SUPABASE_URL` e `SUPABASE_SECRET_KEY`) — use a chave **secreta** do projeto, `sb_secret_...`, e nunca a publicável: a publicável não escreve nem ignora RLS, e o espelho fica desligado de propósito. O painel admin mostra um cartão **Redundância — Supabase** com as duas contagens e o que está só de um lado.
-
-Primeira configuração:
-
-1. Rode `supabase/migrations/0001_redundancia.sql` no SQL Editor do projeto (cria `content_rows` com RLS e ajusta o bucket `resume`, que já existe).
-2. Crie as secrets: `firebase functions:secrets:set SUPABASE_URL` e `firebase functions:secrets:set SUPABASE_SECRET_KEY`. No emulador, as duas vão em `functions/.secret.local`.
-3. Copie o conteúdo existente e confira a divergência:
+1. No **SQL Editor**, rode as migrações em ordem: `supabase/migrations/0001_redundancia.sql`
+   (se ainda não rodou), `0002_analytics_postgres.sql` (tabelas de analytics,
+   função `record_page_view`), `0003_content_tables.sql` (modelo relacional do
+   conteúdo) e `0004_skills_tables.sql` (duas tabelas de skills, sem coluna
+   artificial de discriminação).
+2. Em **Authentication → Providers**, habilite **Email** — o login do admin é
+   email/senha. Confira também se o domínio do site (e
+   `http://localhost:5173`) está em **Redirect URLs** para as verificações de
+   email do GoTrue.
+3. Em **Authentication → Users**, crie/convide o usuário administrador e
+   **confirme o email** (a API exige confirmado). Adicione o email exato a
+   `ADMIN_EMAILS` (passo 4 abaixo).
+4. Defina os secrets da Edge Function (o `SUPABASE_SERVICE_ROLE_KEY` e o
+   `SUPABASE_URL` já são injetados pelo runtime — nada para configurar):
 
    ```sh
-   npm run supabase:sync -- --dry-run   # só relata
-   npm run supabase:sync                # copia o que faltar/divergir
-   npm run supabase:sync -- --prune     # remove do espelho o que não existe mais
+   supabase link --project-ref <project-ref>
+   supabase secrets set ADMIN_EMAILS=seu.email@exemplo.com
+   supabase secrets set CORS_ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173,https://erik-efl.github.io
    ```
 
-O script lê as mesmas variáveis do ambiente e, na falta delas, de `functions/.secret.local`. Linhas órfãs do painel do appbackend (`key`/`value` nulos) ficam fora do espelho — o site nunca as leu e copiá-las faria a comparação acusar divergência eterna.
+   `ADMIN_EMAILS` é lista separada por vírgulas. `CORS_ALLOWED_ORIGINS` precisa
+   conter as origens exatas (scheme, host e porta), sem caminho nem wildcard —
+   inclua a origem final do site em produção (ex.: `https://erik-efl.github.io`).
+
+5. Publique a Edge Function:
+
+   ```sh
+   supabase functions deploy api --import-map supabase/functions/deno.json
+   ```
+
+   O `--import-map` é obrigatório: sem ele o bundler do deploy não resolve o
+   bare specifier `jose` (`Failed to bundle: Relative import path "jose"`).
+
+   `supabase/config.toml` já define `verify_jwt = false` para a function `api`:
+   o gate global de JWT do Supabase bloquearia os endpoints públicos
+   (`/rows`, `/resumes`, pageview); a autenticação por rota fica no router.
+
+6. No front, preencha no `.env` (ou `.env.local`):
+
+   ```dotenv
+   VITE_SUPABASE_URL=https://<project-ref>.supabase.co
+   VITE_SUPABASE_ANON_KEY=<chave anon/publishable>
+   VITE_ADMIN_API_URL=https://<project-ref>.supabase.co/functions/v1/api
+   ```
+
+`VITE_*` são configuração pública do cliente (a chave anon é pública por
+desenho — quem autoriza escrita é o servidor). Nunca coloque a service role
+(`sb_secret_...`) em `VITE_*`: o Vite publica esses valores no bundle.
+
+### Conteúdo: modelo relacional (6 tabelas)
+
+O conteúdo saiu do JSON-blob por seção (`content_rows`) para tabelas
+normalizadas, com os mesmos ids de coluna desenhados no painel:
+
+| Tabela           | Colunas                                                            | Granularidade                                                   |
+| ---------------- | ------------------------------------------------------------------ | --------------------------------------------------------------- |
+| `navigation`     | language, name, link                                               | 1 linha por item/idioma                                         |
+| `footer`         | language, name, link                                               | 1 linha por item/idioma                                         |
+| `copyright`      | language, copyright                                                | 1 linha por idioma                                              |
+| `home`           | language, circle, name, title, description, link                   | 1 linha por idioma                                              |
+| `about`          | language, description                                              | 1 linha por idioma                                              |
+| `skills`         | language, category, category_index, skill_index, skill_name, level | 1 linha por habilidade/idioma (seção soft skills)               |
+| `skills_details` | mesmas colunas de `skills`                                         | 1 linha por habilidade/idioma (seção `skillsDetails`, técnicas) |
+
+Cada seção tem a PRÓPRIA tabela, com o schema exato desenhado no painel — o
+import de CSV no Table Editor entra direto, sem coluna artificial de
+discriminação. Convenções: `id` (identity) é a chave de ordenação;
+`description` guarda os parágrafos separados por linha em branco (`\n\n` — a
+API devolve o array que o front já conhece); habilidade sem nível deixa `level`
+nulo (as duas tabelas de skills têm a coluna, e o painel/CSV pode deixar
+vazia). RLS ativa e sem policies: só a service role lê e grava.
+
+A API continua respondendo o jsonb por seção (`{_id, key, value}`) composto
+dessas tabelas — o painel e o site não mudaram:
+
+- **GET /api/rows** devolve as 7 seções compostas (`_id` = chave da seção:
+  `home`, `skills`, `skillsDetails`, ...);
+- **POST/PUT /api/rows** reescrevem as linhas da seção a partir do `value`
+  jsonb (DELETE das linhas da tabela + INSERT das novas, derivadas por
+  `decomposeSection`); a unidade de escrita é a seção inteira;
+- **DELETE /api/rows** com array de chaves de seção esvazia a tabela
+  correspondente.
+
+Povoamento (uma vez, depois de rodar as migrações): o script lê o espelho
+`content_rows` (jsonb anterior) e, para o que faltar lá, o fallback estático
+`data.json`, e grava as tabelas normalizadas:
+
+```sh
+npm run supabase:seed-tables            # aplica (com SUPABASE_URL + SERVICE_ROLE no .env)
+npm run supabase:seed-tables -- --dry-run   # só relata
+```
+
+O `package.json` executa o script com deno (`scripts/seed-content-tables.ts`),
+que importa as regras de decomposição do próprio backend
+(`supabase/functions/api/content-model.ts`) — sem duplicação de lógica. Depois
+do povoamento conferido, `content_rows` pode ser descartada.
+
+### Analytics no Postgres (antes: Firestore)
+
+- `record_page_view` é um RPC do Postgres que recebe os valores **já validados**
+  pela function (`path`, `language`, `visitorId`): insere em
+  `analytics_visitor_days` (PK `<data>_<visitorId>`; o conflito detecta
+  revisita do mesmo navegador no dia) e incrementa atômico em `analytics_daily`
+  (views, visitantes, e um jsonb por rota e por idioma), tudo em uma chamada.
+  O execute da função está revogado para anon/authenticated — só a service role
+  chama, senão alguém inflaria os contadores direto no PostgREST.
+- A leitura (`GET /api/analytics?days=N`, janela 1–90, default 30) filtra
+  `analytics_daily` por `date >= corte` e monta a série (dias sem acesso ficam
+  com zero), igual ao comportamento anterior.
+
+### Currículos no Storage
+
+O bucket **privado** `resume` guarda `resumes/ptBR.pdf` e `resumes/enUS.pdf`.
+O upload (`POST /api/resumes/<idioma>`, até 10 MB, PDF assinado) e o download
+público (`GET /api/resumes/<idioma>`) passam pela function, que assina com a
+service role — o navegador nunca fala com o Storage. O download devolve
+`Cache-Control: public, max-age=300` e `X-Resume-Source: supabase`.
+
+### Migração do conteúdo legado (appbackend.io)
+
+Se ainda houver conteúdo no appbackend.io (serviço antigo, já fora do projeto),
+copie primeiro para o espelho jsonb e depois pove as tabelas normalizadas:
+
+```sh
+# No .env ou ambiente: SUPABASE_URL (do projeto), SUPABASE_SECRET_KEY (service
+# role, sb_secret_...) e APPBACKEND_COLLECTION_ID (12 caracteres do painel).
+npm run supabase:sync -- --dry-run   # só relata o que diverge
+npm run supabase:sync                # copia o que falta/diverge para content_rows
+npm run supabase:sync -- --prune     # remove sobras
+```
+
+Depois, o mesmo `.env` alimenta o povoamento das tabelas de conteúdo (seção
+anterior). Linhas órfãs do appbackend nunca chegam ao modelo relacional.
 
 ### Desenvolvimento e deploy
 
-Use Node.js `20.19+` ou `22.12+` (necessário para a versão atual do Vite e do Firebase CLI). Instale dependências na raiz e copie `.env.example` para `.env`, preenchendo os valores do app Web. Para usar os emuladores, aponte o frontend para eles:
+Use Node.js `20.19+`/`22.12+` (Vite) e Deno 2 (backend). Instale dependências na
+raiz e preencha `.env` (ou `.env.local`) com os valores do projeto Supabase
+(passo 6 acima).
 
-```dotenv
-VITE_ADMIN_API_URL=http://127.0.0.1:5001/demo-project/us-central1/api
-VITE_FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
-```
+**Dev contra o projeto hospedado** (o mais simples, não exige Docker): com os
+secrets `ADMIN_EMAILS`/`CORS_ALLOWED_ORIGINS` definidos (`supabase secrets set`)
+e a function publicada, `npm run dev` + login em `/admin` já exercem a API real.
 
-`VITE_FIREBASE_AUTH_EMULATOR_HOST` faz o app autenticar no emulador de Auth em vez do projeto real; deixe a variável vazia em builds de produção. O emulador de Functions precisa rodar junto do de Auth, pois valida o ID token recebido.
-
-Inicie os emuladores:
-
-```sh
-npm install
-node functions/scripts/start-firebase-emulators.mjs
-```
-
-O script inicia os emuladores configurados (Auth, Functions, Firestore, Storage e UI) sempre no projeto local `demo-project`; não exige login no Firebase.
-
-Crie o administrador local com email verificado (a Function exige `email_verified`):
+**Dev local completo** (opcional):
 
 ```sh
-npm run firebase:seed:auth
+supabase start          # exige Docker; sobe Postgres/Auth/Storage/API no 127.0.0.1
+supabase functions serve api
 ```
 
-O emulador de Auth mantém os usuários apenas em memória: rode o script de novo a cada reinício dos emuladores (é idempotente, atualiza quem já existe). Ele usa o primeiro email de `functions/.secret.local` e a senha padrão `admin123456`; passe email e senha como argumentos para sobrescrever.
+E aponte o front para o local (`VITE_ADMIN_API_URL=http://127.0.0.1:54321/functions/v1/api`
+e os `VITE_SUPABASE_*` da stack local — o `supabase start` os imprime). O router
+da function rotiona igual local e hosted (desconta o prefixo `/functions/v1/api`).
 
-O projeto demo usa `http://127.0.0.1:5001/demo-project/us-central1` como base local das Functions, `http://127.0.0.1:9099` para Auth, `http://127.0.0.1:8080` para Firestore, `http://127.0.0.1:9199` para Storage e `http://127.0.0.1:4000` para a UI dos emuladores. Use `npm run functions:build` para compilar as Functions.
-
-Associe o projeto real e publique apenas as Functions:
+Para publicar uma mudança no backend:
 
 ```sh
-firebase login
-firebase use <project-id>
-npm run firebase:deploy:functions
+supabase functions deploy api
 ```
 
-O deploy executa o build configurado em `functions/package.json`. Para validar o frontend, use os scripts existentes `npm run dev`, `npm run build` e `npm run preview`.
-
-O frontend é publicado no GitHub Pages pelo `deploy.yml`; o Firebase Hosting não está configurado em `firebase.json`. Em qualquer hospedagem estática, configure a URL pública exata da Function no frontend e inclua a origem final do site, exatamente, em `CORS_ALLOWED_ORIGINS`. Repita isso para cada domínio/ambiente; não use curingas. Consulte o Firebase Console ou `firebase functions:list --project <project-id>` para obter a URL realmente publicada.
+O front é publicado no GitHub Pages pelo `deploy.yml`. Em qualquer hospedagem
+estática, configure a URL exata da function no front (`VITE_ADMIN_API_URL`) e
+inclua a origem final do site em `CORS_ALLOWED_ORIGINS` (um por ambiente, sem
+curingas). Os logs ficam em **Dashboard → Edge Functions → api → Logs**.
 
 `tsconfig.json` usa `module: ESNext` com `moduleResolution: bundler`, compatíveis com Vite.
 

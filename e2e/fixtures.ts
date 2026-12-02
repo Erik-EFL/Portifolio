@@ -6,7 +6,17 @@ import type { IProject } from '../src/@types/projects.entity'
  * app cair no conteúdo estático (fallback) em vez de esperar timeout.
  */
 export const stubAdminApi = async (page: Page): Promise<void> => {
-  await page.route('http://127.0.0.1:5001/**', route =>
+  await page.route(
+    /^https?:\/\/[^/]+\.supabase\.co\/functions\/v1\/api\/.*$/i,
+    route =>
+      route.fulfill({
+        status: 503,
+        contentType: 'application/json',
+        body: JSON.stringify({ error: { message: 'backend offline (e2e)' } })
+      })
+  )
+  // Cobertura extra para quem tiver .env.local apontando para outro host:
+  await page.route('**/functions/v1/api/**', route =>
     route.fulfill({
       status: 503,
       contentType: 'application/json',

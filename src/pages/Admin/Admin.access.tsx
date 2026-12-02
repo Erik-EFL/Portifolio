@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { AdminApiError, getAdminSession } from '@/services/admin-api.service'
-import { AdminAuthUser } from '@/services/firebase-auth.service'
+import { AdminAuthUser } from '@/services/supabase-auth.service'
 import { useAdminAuthStore } from '@/store/admin-auth.store'
 import { displayError } from '@/utils/display-error'
 import styles from './Admin.module.css'
@@ -44,7 +44,7 @@ export const AdminAccessGate = ({ user }: { user: AdminAuthUser }) => {
     return (
       <AccessState
         title='Verificando acesso'
-        message='Validando esta conta Firebase junto ao servidor. O editor permanece oculto até a autorização.'
+        message='Validando esta conta Supabase junto ao servidor. O editor permanece oculto até a autorização.'
       >
         <button
           className={`${styles.btn} ${styles.btnSubtle}`}
@@ -106,7 +106,7 @@ export const AdminAccessGate = ({ user }: { user: AdminAuthUser }) => {
     return (
       <AccessState
         title='Acesso negado'
-        message='O servidor não autorizou esta conta Firebase como administradora. O editor está oculto.'
+        message='O servidor não autorizou esta conta Supabase como administradora. O editor está oculto.'
       >
         <p className={`${styles.notice} ${styles.noticeError}`} role='alert'>
           {serverSession

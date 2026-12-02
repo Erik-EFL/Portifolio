@@ -23,5 +23,5 @@
     "allowJs": true
   },
   "include": ["src", "e2e", "playwright.config.ts"],
-  "exclude": ["functions", "node_modules"]
+  "exclude": ["functions", "scripts", "supabase", "node_modules", "dist"]
 }

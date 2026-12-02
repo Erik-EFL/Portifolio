@@ -14,21 +14,19 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
-    "verify": "npm run typecheck && npm run lint && npm run test && npm run build",
+    "verify": "npm run typecheck && npm run lint && npm run test && npm run test:edge && npm run build",
     "prepare": "husky",
     "preview": "vite preview --port 8080",
-    "functions:build": "npm --prefix functions run build",
-    "firebase:emulators": "firebase emulators:start --project demo-project --only functions,auth,storage",
-    "firebase:seed:auth": "node functions/scripts/seed-emulator-auth.mjs",
-    "firebase:deploy:functions": "firebase deploy --only functions",
-    "supabase:sync": "node functions/scripts/sync-supabase.mjs"
+    "test:edge": "deno test --allow-all --config supabase/functions/deno.json supabase/functions/api",
+    "supabase:sync": "node scripts/sync-supabase.mjs",
+    "supabase:seed-tables": "deno run --allow-net --allow-read --allow-env scripts/seed-content-tables.ts"
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^6.2.1",
     "@fortawesome/free-solid-svg-icons": "^6.2.1",
     "@fortawesome/react-fontawesome": "^0.2.0",
+    "@supabase/supabase-js": "^2.119.2",
     "@tanstack/react-query": "^5.104.2",
-    "firebase": "^13.2.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-icons": "^4.12.0",
@@ -87,13 +85,13 @@
     "eslint-plugin-prettier": "^4.2.1",
     "eslint-plugin-react": "^7.30.1",
     "eslint-plugin-react-hooks": "^4.6.0",
-    "firebase-tools": "^14.22.0",
     "husky": "^9.1.7",
     "jsdom": "^31.0.1",
     "lint-staged": "^15.5.2",
     "prettier": "^2.7.1",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "^8.3.4",
-    "vitest": "^5.1.0"
+    "vitest": "^5.1.0",
+    "yaml": "^2.9.1"
   }
 }

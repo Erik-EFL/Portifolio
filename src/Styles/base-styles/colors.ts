@@ -11,6 +11,9 @@ export const grayscale: GrayscaleInterface = {
   50: '#6B6B6B',
   60: '#858585',
   70: '#9A9A9A',
+  /* Texto muteado do dark sobre `#333` (surfaceElevated) reprovava em 4.49:1;
+     `#A6A6A6` sobe para 5.19:1 (WCAG AA pede 4.5:1). */
+  75: '#A6A6A6',
   80: '#B8B8B8',
   90: '#D6D6D6',
   100: '#F2F2F2',
@@ -239,7 +242,7 @@ export const semanticTokens = {
     surfaceElevated: grayscale[20],
     border: grayscale[40],
     text: grayscale[110],
-    textMuted: grayscale[70],
+    textMuted: grayscale[75],
     accent: goldenPalette.color['dark'][60],
     /** Variante para texto pequeno: no tema escuro o accent já passa (8.3:1). */
     accentStrong: goldenPalette.color['dark'][60],

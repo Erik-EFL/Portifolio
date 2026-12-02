@@ -12,8 +12,8 @@ dist
 dist-ssr
 *.local
 
-# Local environment: .env holds the emulator API URL and the local content
-# collection id. Only the placeholder file is versioned.
+# Local environment: .env holds the Supabase client config and the optional
+# migration secrets. Only the placeholder file is versioned.
 .env
 .env.*
 !.env.example
@@ -29,10 +29,6 @@ dist-ssr
 *.sln
 *.sw?
 .vercel
-
-# Scaffold do `firebase init functions` criado na raiz por engano.
-# O backend de verdade vive em functions/.
-portifolio/
 
 # Artefatos de teste (cobertura e Playwright)
 coverage

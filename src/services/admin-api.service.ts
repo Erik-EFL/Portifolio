@@ -1,4 +1,4 @@
-import { getFirebaseIdToken } from '@/services/firebase-auth.service'
+import { getSupabaseAccessToken } from '@/services/supabase-auth.service'
 import { isRecord } from '@/utils/is-record'
 import {
   type CreateDataRow,
@@ -69,20 +69,20 @@ const getErrorMessage = async (response: Response): Promise<string> => {
 
 const authorizedHeaders = async (headers?: HeadersInit): Promise<Headers> => {
   const result = new Headers(headers)
-  let idToken: string
+  let accessToken: string
 
   try {
-    idToken = await getFirebaseIdToken()
+    accessToken = await getSupabaseAccessToken()
   } catch (error) {
     const reason = error instanceof Error ? ` ${error.message}` : ''
-    throw new Error(`Unable to obtain a valid Firebase ID token.${reason}`)
+    throw new Error(`Unable to obtain a valid Supabase access token.${reason}`)
   }
 
-  if (!idToken.trim()) {
-    throw new Error('Firebase ID token is missing or expired. Sign in again.')
+  if (!accessToken.trim()) {
+    throw new Error('Access token is missing or expired. Sign in again.')
   }
 
-  result.set('Authorization', `Bearer ${idToken}`)
+  result.set('Authorization', `Bearer ${accessToken}`)
   return result
 }
 
@@ -258,49 +258,6 @@ export const downloadResume = async (language: TLanguage): Promise<void> => {
   downloadLink.click()
   downloadLink.remove()
   window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
-}
-
-export interface RedundancyStatus {
-  configured: boolean
-  rowsInMirror: number | null
-  rowsInPrimary: number | null
-  missingInMirror: string[]
-  extraInMirror: string[]
-  error: string | null
-}
-
-export const REDUNDANCY_QUERY_KEY = ['redundancy-status'] as const
-
-const parseIdList = (value: unknown): string[] =>
-  Array.isArray(value)
-    ? value.filter((id): id is string => typeof id === 'string')
-    : []
-
-/**
- * Diagnóstico do espelho no Supabase: quantas linhas cada fonte tem e o que está
- * só de um lado. Autenticado porque expõe ids internos da coleção.
- */
-export const getRedundancyStatus = async (): Promise<RedundancyStatus> => {
-  const response = await request(`${getApiBaseUrl()}/api/redundancy`, {
-    headers: await authorizedHeaders()
-  })
-  await ensureSuccess(response)
-  const result: unknown = await response.json()
-
-  if (!isRecord(result) || typeof result.configured !== 'boolean') {
-    throw new Error('The redundancy API returned an invalid response.')
-  }
-
-  return {
-    configured: result.configured,
-    rowsInMirror:
-      typeof result.rowsInMirror === 'number' ? result.rowsInMirror : null,
-    rowsInPrimary:
-      typeof result.rowsInPrimary === 'number' ? result.rowsInPrimary : null,
-    missingInMirror: parseIdList(result.missingInMirror),
-    extraInMirror: parseIdList(result.extraInMirror),
-    error: typeof result.error === 'string' ? result.error : null
-  }
 }
 
 export const PORTFOLIO_ROWS_QUERY_KEY = ['portfolio-content-rows'] as const

@@ -5,21 +5,20 @@ import {
   CardStyled,
   DecorationsLayer,
   Dot,
-  RatingStar,
-  RatingStars,
+  SkillBadge,
   SkillRow,
   SkillsContent,
   SkillsGrid,
   SkillsList
 } from './Card.styled'
-import { Skill, SkillCategory } from '@/@types/portfolio.entity'
+import { Skill, SkillCategory, TLanguage } from '@/@types/portfolio.entity'
 import { useLanguage } from '@/store/language.store'
 
 /**
- * Só quem tem `level` numérico ganha estrelas. O critério anterior era comparar
- * o título da categoria com uma lista fixa em inglês ("Languages", "Others") —
- * nunca batia com o dado real ("Idiomas", "Outras habilidades") e sobravam
- * fileiras de estrelas vazias nas categorias sem nota.
+ * Só quem tem `level` numérico ganha etiqueta de nível. O critério antecessor
+ * era comparar o título da categoria com uma lista fixa em inglês
+ * ("Languages", "Others") — nunca batia com o dado real ("Idiomas", "Outras
+ * habilidades") e sobravam fileiras de notas vazias nas categorias sem nota.
  */
 const hasNumericLevel = (skill: Skill): boolean =>
   typeof skill.level === 'number'
@@ -27,29 +26,28 @@ const hasNumericLevel = (skill: Skill): boolean =>
 /** Quantidade de bolinhas decorativas por lado. */
 const DOTS_PER_SIDE = 3
 
-/** Nota máxima desenhada — o `level` do conteúdo vai de 1 a 5. */
-const MAX_SKILL_LEVEL = 5
-
-const clampLevel = (level: number): number =>
-  Math.max(0, Math.min(MAX_SKILL_LEVEL, Math.round(level)))
-
 /**
- * Nota da skill. Eram `<Rating readOnly>` do MUI; o contrato de acessibilidade
- * fica igual (`role="img"` + "5 Stars"), que é o que leitor de tela e teste
- * consultam.
+ * Equivalência da nota numérica (o `level` 1-5 que o banco e o painel guardam)
+ * em palavra: 1-2 básico, 3 intermediário, 4-5 avançado. Antes os cards
+ * desenhavam estrelas (`role="img"` + "5 Stars" no leitor de tela); o rótulo
+ * em texto descreve a competência sem inferência e sem exigir um dado novo
+ * (anos reais por tecnologia não existem no modelo).
  */
-const SkillRating = ({ level }: { level: number }) => {
-  const filled = clampLevel(level)
+const LEVEL_BAND_LABELS: Record<TLanguage, readonly [string, string, string]> =
+  {
+    ptBR: ['Básico', 'Intermediário', 'Avançado'],
+    enUS: ['Basic', 'Intermediate', 'Advanced']
+  }
 
-  return (
-    <RatingStars role='img' aria-label={`${filled} Stars`}>
-      {Array.from({ length: MAX_SKILL_LEVEL }, (_, index) => (
-        <RatingStar key={index} $filled={index < filled} aria-hidden='true'>
-          ★
-        </RatingStar>
-      ))}
-    </RatingStars>
-  )
+const levelBandLabel = (level: number, language: TLanguage): string => {
+  const band = level <= 2 ? 0 : level <= 3 ? 1 : 2
+  return LEVEL_BAND_LABELS[language][band]
+}
+
+/** Rótulo do cabeçalho; some nas categorias sem nota nenhuma. */
+const LEVEL_HEADER_LABEL: Record<TLanguage, string> = {
+  ptBR: 'Nível',
+  enUS: 'Level'
 }
 
 interface IDecoration {
@@ -108,7 +106,7 @@ const useRandomDecorations = (): IDecoration[] =>
   }, [])
 
 const Card = () => {
-  const { data, isLoading } = useLanguage()
+  const { data, isLoading, language } = useLanguage()
   const decorations = useRandomDecorations()
 
   const { skillsDetails } = data
@@ -137,7 +135,9 @@ const Card = () => {
               <CardHeader>
                 <h2>{category.title}</h2>
                 <p>
-                  {category.skills.some(hasNumericLevel) ? 'Skill Level' : ''}
+                  {category.skills.some(hasNumericLevel)
+                    ? LEVEL_HEADER_LABEL[language]
+                    : ''}
                 </p>
               </CardHeader>
               <SkillsGrid>
@@ -145,7 +145,9 @@ const Card = () => {
                   <SkillRow key={`${skill.name}-${skillIndex}`}>
                     <h3>{skill.name}</h3>
                     {hasNumericLevel(skill) ? (
-                      <SkillRating level={Number(skill.level)} />
+                      <SkillBadge>
+                        {levelBandLabel(Number(skill.level), language)}
+                      </SkillBadge>
                     ) : null}
                   </SkillRow>
                 ))}

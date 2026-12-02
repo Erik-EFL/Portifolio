@@ -25,7 +25,6 @@ import {
 } from './Admin.utils'
 import { ICONS, Icon, SECTION_ICONS } from './Admin.icons'
 import { SectionEditor } from './Admin.section-editor'
-import { RedundancyPanel } from './Admin.redundancy'
 import { ResumeUploader } from './Admin.resume'
 import { AnalyticsPanel } from './Admin.analytics'
 
@@ -395,8 +394,8 @@ export const AdminConsole = () => {
                     </h3>
                     <p className={styles.cardSub}>
                       O upload substitui o PDF do idioma correspondente: grava
-                      no Supabase Storage e copia para o Firebase Storage. Cada
-                      gravação é autorizada pelo servidor.
+                      no Supabase Storage (bucket privado, download pela API).
+                      Cada gravação é autorizada pelo servidor.
                     </p>
                   </div>
                   <span className={styles.pill}>
@@ -430,8 +429,6 @@ export const AdminConsole = () => {
                   />
                 </div>
               </section>
-
-              <RedundancyPanel />
 
               <SectionEditor
                 key={`${activeKey}:${

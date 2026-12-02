@@ -12,6 +12,12 @@ interface IImageProps
   /** Aceita número (px) ou string CSS. */
   w?: string | number
   h?: string | number
+  /**
+   * Prioridade de fetch em minúsculo: em React 18.2 o camelCase
+   * `fetchPriority` não é reconhecido (chega só no 19) e o atributo seria
+   * descartado com warning; lowercase passa direto ao DOM como atributo.
+   */
+  fetchpriority?: 'high' | 'low' | 'auto'
 }
 
 /**

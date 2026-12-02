@@ -15,6 +15,24 @@ const siteUrlPlugin = siteUrl => ({
 // Rotas públicas (o /admin fica de fora de propósito: é noindex).
 const SITEMAP_ROUTES = ['/', '/about', '/skills', '/projects']
 
+// robots.txt também sai do build: o Sitemap citado tem que ser o mesmo
+// endereço público que o sitemap usa (VITE_SITE_URL), então não pode viver
+// em public/ com endereço fixo.
+const robotsPlugin = siteUrl => ({
+  name: 'robots',
+  apply: 'build',
+  generateBundle() {
+    this.emitFile({
+      type: 'asset',
+      fileName: 'robots.txt',
+      source: `User-agent: *
+Allow: /
+Sitemap: ${siteUrl}/sitemap.xml
+`
+    })
+  }
+})
+
 // Sitemap gerado no build: em public/ ele não poderia usar VITE_SITE_URL e
 // sairia com URL errada ao trocar de domínio.
 const sitemapPlugin = siteUrl => ({
@@ -56,7 +74,7 @@ export default defineConfig(({ mode }) => {
     plugins:
       mode === 'test'
         ? []
-        : [react(), siteUrlPlugin(siteUrl), sitemapPlugin(siteUrl)],
+        : [react(), siteUrlPlugin(siteUrl), sitemapPlugin(siteUrl), robotsPlugin(siteUrl)],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url))
@@ -72,7 +90,7 @@ export default defineConfig(({ mode }) => {
             if (!id.includes('node_modules')) return undefined
             if (id.includes('styled-components')) return 'vendor-styled'
             if (id.includes('@tanstack')) return 'vendor-query'
-            if (id.includes('firebase')) return 'vendor-firebase'
+            if (id.includes('@supabase')) return 'vendor-supabase'
             if (id.includes('react-router')) return 'vendor-router'
             if (id.includes('/react-dom/') || id.includes('/react/')) {
               return 'vendor-react'
