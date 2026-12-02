@@ -126,6 +126,10 @@ jobs:
     needs: [build, e2e]
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    # O passo final empurra o dist para a branch gh-pages; sem isto o
+    # GITHUB_TOKEN (read-only por padrão) toma 403 de github-actions[bot].
+    permissions:
+      contents: write
 
     steps:
       - name: Download artifact
