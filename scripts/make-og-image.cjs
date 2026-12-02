@@ -9,7 +9,7 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'public/og-image.png');
-const SITE_URL = (process.env.VITE_SITE_URL || 'https://erik-efl.github.io/Portifolio')
+const SITE_URL = (process.env.PORTFOLIO_SITE_URL || 'https://erik-efl.github.io/Portifolio')
   .replace(/^https?:\/\//, '')
   .replace(/\/+$/, '');
 

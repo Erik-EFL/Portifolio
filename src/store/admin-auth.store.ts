@@ -17,7 +17,7 @@ export const useAdminAuthStore = create<AdminAuthState>()(set => {
   try {
     subscribeSupabaseAuth(user => set({ user }))
   } catch {
-    // Sem VITE_SUPABASE_URL/anon (testes, preview sem configuração) a UI fica
+    // Sem PORTFOLIO_SUPABASE_URL/anon (testes, preview sem configuração) a UI fica
     // no formulário de login: o servidor continua sendo quem autoriza.
   }
 

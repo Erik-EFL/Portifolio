@@ -29,8 +29,8 @@ alter table public.content_rows enable row level security;
 -- sai do servidor das Functions.
 --
 -- A leitura pública abaixo é do bloco 7 do plano (fallback direto no SPA, sem
--- passar pelas Functions). Descomente junto com VITE_SUPABASE_URL /
--- VITE_SUPABASE_ANON_KEY no front:
+-- passar pelas Functions). Descomente junto com PORTFOLIO_SUPABASE_URL /
+-- PORTFOLIO_SUPABASE_ANON_KEY no front:
 --
 -- create policy "conteudo leitura publica"
 --   on public.content_rows for select to anon using (true);

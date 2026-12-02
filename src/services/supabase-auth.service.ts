@@ -20,12 +20,12 @@ export interface AdminAuthUser {
 }
 
 const readSupabaseConfig = (): { url: string; anonKey: string } => {
-  const url = import.meta.env.VITE_SUPABASE_URL
-  const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+  const url = import.meta.env.PORTFOLIO_SUPABASE_URL
+  const anonKey = import.meta.env.PORTFOLIO_SUPABASE_ANON_KEY
 
   if (!url || !anonKey) {
     throw new Error(
-      'Supabase Auth is not configured: set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.'
+      'Supabase Auth is not configured: set PORTFOLIO_SUPABASE_URL and PORTFOLIO_SUPABASE_ANON_KEY.'
     )
   }
 

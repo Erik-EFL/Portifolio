@@ -116,7 +116,10 @@ export const trackPageView = async ({
   path,
   language
 }: TrackPageViewOptions): Promise<void> => {
-  const apiUrl = (import.meta.env.VITE_ADMIN_API_URL ?? '').replace(/\/+$/, '')
+  const apiUrl = (import.meta.env.PORTFOLIO_ADMIN_API_URL ?? '').replace(
+    /\/+$/,
+    ''
+  )
   const doNotTrack =
     typeof navigator !== 'undefined' &&
     (navigator.doNotTrack === '1' ||
@@ -125,7 +128,7 @@ export const trackPageView = async ({
   if (
     !shouldTrackPageView({
       isProduction: import.meta.env.PROD === true,
-      isTrackingEnabled: import.meta.env.VITE_ANALYTICS === 'on',
+      isTrackingEnabled: import.meta.env.PORTFOLIO_ANALYTICS === 'on',
       apiUrl,
       doNotTrack
     })

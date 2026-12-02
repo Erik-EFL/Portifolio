@@ -36,7 +36,7 @@ Complemento do contexto de ambiente:
   `m.pulibet341.com` (site de apostas). Decisão do dono: domínio novo `erik-efl.com.br`
   (registrado; DNS ainda no parking do Porkbun em 02/12). Pendências: DNS (`A` →
   185.199.108/109/110/111.153, `CNAME` www → `erik-efl.github.io`), custom domain no
-  Pages, envs do deploy `VITE_SITE_URL=https://erik-efl.com.br` + `VITE_BASE_PATH` vazio.
+  Pages, envs do deploy `PORTFOLIO_SITE_URL=https://erik-efl.com.br` + `VITE_BASE_PATH` vazio.
 
 Status das issues deste spec (evidência detalhada no board):
 
