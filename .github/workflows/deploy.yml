@@ -50,7 +50,7 @@ jobs:
           # valores são configuração pública do cliente (a chave anon é
           # publishable), mas vão como secrets do repo para não ficarem no código.
           # Sem eles, o painel /admin não passa do formulário de login. O nome
-          # dos secrets tem que casar com o envPrefix PORTFOLIO_ do vite.config.js.
+          # dos secrets tem que casar com o envPrefix PORTFOLIO_ do vite.config.mjs.
           PORTFOLIO_SUPABASE_URL: ${{ secrets.PORTFOLIO_SUPABASE_URL }}
           PORTFOLIO_SUPABASE_ANON_KEY: ${{ secrets.PORTFOLIO_SUPABASE_ANON_KEY }}
           PORTFOLIO_ADMIN_API_URL: ${{ secrets.PORTFOLIO_ADMIN_API_URL }}

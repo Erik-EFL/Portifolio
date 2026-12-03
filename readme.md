@@ -132,7 +132,7 @@ bem-sucedido em `/admin`, o painel lê e grava essas mesmas linhas.
 - `e2e/a11y.spec.ts` roda o axe (WCAG 2 A/AA) em todas as páginas e falha em
   violações `serious`/`critical`. O iframe do YouTube (DOM de terceiro) fica
   fora do scan.
-- O piso de cobertura (`vite.config.js`) é o número real medido: ~32% de
+- O piso de cobertura (`vite.config.mjs`) é o número real medido: ~32% de
   linhas. Módulos só de estilo (`*.style.ts`, `*.styled.ts`, `src/Styles`) não
   entram no cálculo — não têm ramificação e são cobertos pelos e2e.
 - O backend tem seus próprios testes (`npm run test:edge`, `deno test` em
@@ -161,7 +161,7 @@ prettier nos arquivos staged) e `npm run typecheck` antes de cada commit.
 - **Endereço público em um lugar só**: `PORTFOLIO_SITE_URL` (default
   `https://erik-efl.github.io/Portifolio`). O build injeta esse valor em
   `canonical`, `og:url` e `og:image` (todos precisam ser absolutos) pelo plugin
-  `site-url` do `vite.config.js`. Trocar de domínio = mudar a variável.
+  `site-url` do `vite.config.mjs`. Trocar de domínio = mudar a variável.
 - **`public/og-image.png`** é o card 1200×630 do Open Graph. Regera com
   `node scripts/make-og-image.cjs` (usa Playwright para renderizar o HTML do
   card com a foto de `src/assets/Image/perfil.webp`).
@@ -317,7 +317,7 @@ Rotas da API (mesmo contrato da API anterior): `GET /api/session`,
 
    `PORTFOLIO_*` são configuração pública do cliente (a chave anon é pública por
    desenho — quem autoriza escrita é o servidor). O `envPrefix: 'PORTFOLIO_'` do
-   `vite.config.js` define o que o Vite publica no bundle: nunca coloque a
+   `vite.config.mjs` define o que o Vite publica no bundle: nunca coloque a
    service role (`sb_secret_...`) em `PORTFOLIO_*` (nem em outra env de cliente).
 
 ### Conteúdo: modelo relacional (6 tabelas)
