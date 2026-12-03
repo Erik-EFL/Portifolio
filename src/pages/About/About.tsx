@@ -1,17 +1,17 @@
+import type { TLanguage } from '@/@types/portfolio.entity'
 import { AboutSkeleton } from '@/components/Skeleton'
-import { useLanguage } from '@/store/language.store'
-import { useQuery } from '@tanstack/react-query'
+import { usePageMeta, type LocalizedPageMeta } from '@/seo'
 import {
   downloadResume,
   getResumeAvailability,
   getResumeUrl,
   RESUME_AVAILABILITY_QUERY_KEY
 } from '@/services/admin-api.service'
+import { useLanguage } from '@/store/language.store'
+import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
-import { usePageMeta, type LocalizedPageMeta } from '@/seo'
-import type { TLanguage } from '@/@types/portfolio.entity'
-import Text from './components/Text/Text'
 import {
+  Container,
   Main,
   PageMessage,
   ResumeButton,
@@ -19,6 +19,7 @@ import {
   TextColumn,
   Title
 } from './about.styles'
+import Text from './components/Text/Text'
 
 const META: LocalizedPageMeta = {
   ptBR: {
@@ -53,9 +54,7 @@ const resumeLanguage = (language: TLanguage) =>
   language === 'ptBR' ? resumeLabels.ptBR : resumeLabels.enUS
 
 const About = () => {
-  const { language, data, isLoading } = useLanguage()
-
-  console.log(data)
+  const { language, isLoading } = useLanguage()
 
   usePageMeta(META, '/about')
   const portugueseResume = getResumeUrl('ptBR')
@@ -85,9 +84,9 @@ const About = () => {
   }
 
   return (
-    <>
-      <Title>{text[language]}</Title>
+    <Container>
       <Main>
+        <Title>{text[language]}</Title>
         {isLoading ? (
           <AboutSkeleton />
         ) : (
@@ -175,7 +174,7 @@ const About = () => {
           </PageMessage>
         )}
       </Main>
-    </>
+    </Container>
   )
 }
 
