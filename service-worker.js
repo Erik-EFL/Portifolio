@@ -1,29 +1,21 @@
 const IS_DEV_SERVER = self.location.port === '5173';
 
-const CACHE_NAME = `my-web-app-cache-${Date.now()}`;
+// Nome de cache ESTÁTICO e versionado à mão. `Date.now()` fazia o NOME mudar a
+// cada execução do script, mas os bytes do service-worker.js servido nunca
+// mudavam: o navegador nunca detectava update, o activate nunca rodava e o
+// cache velho (com o index.html de um deploy antigo) nunca era apagado. Era a
+// raiz do erro "Failed to load module script ... MIME type text/html" em prod:
+// o HTML cacheado referenciava um asset com hash que não existe mais e o
+// rewrite de SPA da Vercel (vercel.json) respondia o próprio index.html no
+// lugar dele. Bumpar a versão a cada mudança de política de cache.
+const CACHE_NAME = 'portifolio-static-v1';
 
-const urlsToCache = [
-  '/',
-  '/dist/index.html',
-  '/dist/assets/index.c175d860.css',
-  '/dist/assets/index.1d5ceb87.js'
-];
-
-self.addEventListener('install', (event) => {
-  // No dev server: ativação imediata para o self-destruct rodar já na próxima navegação
-  if (IS_DEV_SERVER) {
-    self.skipWaiting();
-  }
-
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => {
-      try {
-        cache.addAll(urlsToCache);
-      } catch (err) {
-        console.log('Error adding files to cache: ', err);
-      }
-    })
-  );
+self.addEventListener('install', () => {
+  // Nada de precache: os únicos artefatos imutáveis são /assets/* com hash e
+  // entram pelo runtime (abaixo). skipWaiting faz o SW novo assumir já nesta
+  // navegação, antecipando o purge do activate (em dev, garante que o
+  // self-destruct rode na próxima navegação).
+  self.skipWaiting();
 });
 
 self.addEventListener('fetch', (event) => {
@@ -31,86 +23,59 @@ self.addEventListener('fetch', (event) => {
   if (IS_DEV_SERVER) return;
 
   const request = event.request;
+  if (request.method !== 'GET') return;
 
-  // Cache-first strategy
-  event.respondWith(
-    caches.match(request).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
-      return fetch(request).then((networkResponse) => {
-        if (networkResponse && networkResponse.status === 200) {
-          const cacheCopy = networkResponse.clone();
-          caches.open(CACHE_NAME).then((cache) => {
-            cache.put(request, cacheCopy);
-          });
-        }
-        return networkResponse;
-      });
-    })
-  );
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return; // API da edge etc.: rede pura
 
-  // Network-first strategy
-  /*
-  event.respondWith(
-    fetch(request).then((networkResponse) => {
-      if (networkResponse && networkResponse.status === 200) {
-        const cacheCopy = networkResponse.clone();
-        caches.open(CACHE_NAME).then((cache) => {
-          cache.put(request, cacheCopy);
-        });
-      }
-      return networkResponse;
-    }).catch(() => {
-      return caches.match(request);
-    })
-  );
-  */
-
-  // Stale-while-revalidate strategy
-  /*
-  event.respondWith(
-    caches.open(CACHE_NAME).then((cache) => {
-      return cache.match(request).then((cachedResponse) => {
-        const fetchPromise = fetch(request).then((networkResponse) => {
-          if (networkResponse && networkResponse.status === 200) {
-            cache.put(request, networkResponse.clone());
+  // Navegação (HTML): SEMPRE rede primeiro. O cache é só fallback offline e é
+  // reescrito a cada resposta boa — nunca é lido enquanto a rede responde.
+  // É isso que impede o navegador de receber o index.html de um deploy antigo.
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request)
+        .then(response => {
+          if (response.ok && response.type === 'basic') {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(url.href, copy));
           }
-          return networkResponse;
-        });
+          return response;
+        })
+        .catch(() => caches.match(url.href).then(cached => cached || caches.match('/')))
+    );
+    return;
+  }
 
-        return cachedResponse || fetchPromise;
-      });
-    })
-  );
-  */
+  // Assets com hash sob /assets/: imutáveis por construção, cache-first é seguro.
+  if (url.pathname.startsWith('/assets/')) {
+    event.respondWith(
+      caches.match(url.href).then(
+        cached =>
+          cached ||
+          fetch(request).then(response => {
+            if (response.ok && response.type === 'basic') {
+              const copy = response.clone();
+              caches.open(CACHE_NAME).then(cache => cache.put(url.href, copy));
+            }
+            return response;
+          })
+      )
+    );
+  }
+  // Todo o resto (manifest, sitemap, robots.txt, service-worker.js, imagens da
+  // raiz): rede pura — nada disso é cacheado.
 });
-
-/* self.addEventListener('fetch', event => {
-  if (!(event.request.url.startsWith(self.location.origin)) || event.request.method !== 'GET') { return; }
-  event.respondWith(async function() {
-    try {
-      const cacheResponse = await caches.match(event.request);
-      if (cacheResponse) return cacheResponse;
-      const freshResponse = await fetch(event.request);
-      const cache = await caches.open(CACHE_NAME);
-      cache.put(event.request, freshResponse.clone());
-      return freshResponse;
-    } catch (error) {
-      console.log('Error:', error);
-    }
-  }());
-}); */
 
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
-    // Limpa cache anterior (nome versionado por Date.now())
+    // Limpa TODA cache que não seja a atual — inclusive as da era antiga
+    // (my-web-app-cache-*), onde estava preso o index.html do incidente.
     const keys = await caches.keys();
-    await Promise.all(keys.map((key) => {
-      if (IS_DEV_SERVER || (key.startsWith('my-web-app-cache-') && key !== CACHE_NAME)) {
-        return caches.delete(key);
-      }
-    }));
+    await Promise.all(
+      keys
+        .filter((key) => key !== CACHE_NAME)
+        .map((key) => caches.delete(key))
+    );
 
     if (IS_DEV_SERVER) {
       // Autodestruição no dev server: mata o registro e recarrega as abas controladas
