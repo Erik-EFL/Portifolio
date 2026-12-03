@@ -1,5 +1,13 @@
 import styled from 'styled-components'
 
+export const Container = styled.div`
+  display: flex;
+  /* flex-direction: column; */
+  align-items: center;
+  gap: 1rem;
+  height: 90dvh;
+`
+
 export const Main = styled.main`
   display: flex;
   flex-direction: column;
@@ -9,8 +17,8 @@ export const Main = styled.main`
 `
 
 export const Title = styled.h1`
-  margin: 0;
-  font: inherit;
+  color: ${({ theme }) => theme.semantic.text};
+  font-size: xx-large;
   text-align: center;
 `
 

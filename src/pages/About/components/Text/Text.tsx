@@ -3,7 +3,6 @@ import { useLanguage } from '@/store/language.store'
 import { resolveAboutScripts } from '@/services/about-script.service'
 import TextArea from './Text-Area.styled'
 
-/** Reavalia a saudação a cada minuto: sem isso, "bom dia" fica na tela até a noite. */
 const SCRIPT_REFRESH_MS = 60_000
 
 const Text = () => {
@@ -18,8 +17,6 @@ const Text = () => {
     return () => clearInterval(interval)
   }, [])
 
-  // Placeholders ("o script vai aqui") viram saudação/idade no momento do
-  // render — o conteúdo gravado no admin nunca carrega a idade.
   const paragraphs = useMemo(
     () => resolveAboutScripts(about, { language, now }),
     [about, language, now]
