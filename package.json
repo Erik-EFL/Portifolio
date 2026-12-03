@@ -38,7 +38,7 @@
     "zustand": "^5.0.15"
   },
   "engines": {
-    "node": ">=20"
+    "node": "26.x"
   },
   "lint-staged": {
     "src/**/*.{ts,tsx}": [
