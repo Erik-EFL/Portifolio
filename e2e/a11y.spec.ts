@@ -43,19 +43,21 @@ for (const rota of ROTAS) {
   })
 }
 
-test('o toggle de tema existe e funciona no mobile', async ({
+test('o toggle de tema existe e funciona nos dois dispositivos', async ({
   page,
   isMobile
 }) => {
-  test.skip(!isMobile, 'específico do mobile')
-
   await page.goto('/')
 
-  const botao = page.getByRole('button', { name: /tema (claro|escuro)/ })
-  await expect(botao).toBeVisible()
+  // Mobile: o toggle vive na barra inferior (o header está oculto).
+  // Desktop: o toggle vive no header.
+  const toggle = isMobile
+    ? page.getByRole('button', { name: /tema (claro|escuro)/ })
+    : page.locator('header .checkTheme label')
+  await expect(toggle).toBeVisible()
 
   const antes = await page.locator('html').getAttribute('data-theme')
-  await botao.click()
+  await toggle.click()
 
   await expect(page.locator('html')).not.toHaveAttribute(
     'data-theme',

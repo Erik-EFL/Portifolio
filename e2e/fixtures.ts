@@ -37,11 +37,15 @@ const repositorio = (overrides: Partial<IProject>): IProject => ({
   ...overrides
 })
 
-/** 4 repos: 2 válidos (um com homepage), 1 da lista ignorada e 1 fork. */
+/**
+ * 4 repos: 2 válidos (um com homepage), 1 da lista ignorada e 1 fork.
+ * O nome do repo válido NÃO pode existir em IGNORED_REPOS (useFetchProjects):
+ * AppDelivery virou ignorado e o filtro o derrubaria, restando 1 card.
+ */
 export const projectsFixture: IProject[] = [
   repositorio({
     id: 553847256,
-    name: 'AppDelivery',
+    name: 'AppDelivery-Web',
     homepage: 'https://appdelivery.example.com'
   }),
   repositorio({ id: 999, name: 'SemHomepage', homepage: null }),

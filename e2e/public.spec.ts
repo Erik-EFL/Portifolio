@@ -33,12 +33,14 @@ test.describe('tema', () => {
     page,
     isMobile
   }) => {
-    test.skip(isMobile, 'o toggle do tema só aparece no desktop')
-
     await page.goto('/')
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light')
 
-    await page.locator('header .checkTheme label').click()
+    // Mobile: o toggle vive na barra inferior; desktop: no header.
+    const toggle = isMobile
+      ? page.getByRole('button', { name: /tema (claro|escuro)/ })
+      : page.locator('header .checkTheme label')
+    await toggle.click()
 
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
     expect(await page.evaluate(() => localStorage.getItem('theme'))).toBe(
@@ -52,13 +54,20 @@ test.describe('tema', () => {
 })
 
 test.describe('idioma', () => {
-  test('troca os rótulos sem recarregar a página', async ({
+  test('troca os rótulos sem recarregar (e o toggle fica oculto no mobile)', async ({
     page,
     isMobile
   }) => {
-    test.skip(isMobile, 'o toggle de idioma vive no footer, oculto no mobile')
-
     await page.goto('/')
+
+    // O toggle de idioma vive no rodapé e fica oculto no mobile: a troca
+    // sem recarregar é um comportamento de desktop — no mobile o teste
+    // garante o estado oculto em vez de pular.
+    if (isMobile) {
+      await expect(page.locator('footer .toggleTheme input')).toBeHidden()
+      return
+    }
+
     await expect(page.getByRole('link', { name: 'Projetos' })).toBeVisible()
 
     const marcador = await page.evaluate(() => {
@@ -81,10 +90,13 @@ test.describe('idioma', () => {
 })
 
 test.describe('navegação', () => {
-  test('navega pelo menu do topo (desktop)', async ({ page, isMobile }) => {
-    test.skip(isMobile, 'no mobile a navegação é a barra inferior')
-
+  test('navega pelo menu do topo (desktop) e pela barra no mobile', async ({
+    page
+  }) => {
     await page.goto('/')
+    // O locator é o mesmo nos dois dispositivos: getByRole só enxerga o que
+    // está na árvore de acessibilidade — menu do topo no desktop, barra
+    // inferior no mobile.
     await page.getByRole('link', { name: 'Habilidades' }).click()
     await expect(page).toHaveURL(/\/skills$/)
     await expect(page.getByRole('heading', { name: 'Front-end' })).toBeVisible()
@@ -120,7 +132,7 @@ test.describe('projetos', () => {
 
     const cards = page.getByRole('article')
     await expect(cards).toHaveCount(2)
-    await expect(cards.first()).toContainText('AppDelivery')
+    await expect(cards.first()).toContainText('AppDelivery-Web')
     await expect(
       cards.first().getByRole('link', { name: 'Site' })
     ).toBeVisible()
