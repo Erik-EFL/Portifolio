@@ -1,4 +1,4 @@
-import{D as e,O as t,n,t as r}from"./index-Y62q3Tdo.js";import{t as i}from"./seo-FNl9OI9D.js";import{g as a,h as o,m as s,t as c}from"./vendor-f-S_iqeh.js";import{i as l}from"./vendor-styled-hHsDlxmx.js";import{n as u}from"./vendor-router-BQ9RHRiO.js";var d=l.div`
+import{O as e,k as t,n,r}from"./index-DW9_xQLe.js";import{t as i}from"./seo-Tv8rPUCb.js";import{_ as a,g as o,t as s,v as c}from"./vendor-rKtwcY0N.js";import{i as l}from"./vendor-styled-D1bfoA-X.js";import{n as u}from"./vendor-router-9Y2BVB7G.js";var d=l.div`
   width: 100%;
   margin: auto;
 
@@ -56,7 +56,7 @@ import{D as e,O as t,n,t as r}from"./index-Y62q3Tdo.js";import{t as i}from"./seo
   margin-left: 5px;
   font-weight: bold;
   cursor: pointer;
-`,x=()=>{let{data:e,language:t,isLoading:r}=n(),{home:i}=e;return a(d,{children:[a(h,{children:[a(g,{children:[o(v,{children:i.circle}),` `,i.name]}),o(y,{})]}),r?null:o(_,{children:o(c,{cursor:!0,sequence:[`${i.title}`,1e6],wrapper:`span`},`${t}-${i.title}`)}),o(f,{children:a(p,{children:[i.description.map((e,t)=>a(`span`,{children:[o(`br`,{}),e]},`${t}-${e}`)),o(b,{to:`/about`,children:i.link})]})})]})},S=`/Portifolio/assets/perfil-CfeG43Qz.webp`,C=l(r)`
+`,x=()=>{let{data:e,language:t,isLoading:n}=r(),{home:i}=e;return c(d,{children:[c(h,{children:[c(g,{children:[a(v,{children:i.circle}),` `,i.name]}),a(y,{})]}),n?null:a(_,{children:a(s,{cursor:!0,sequence:[`${i.title}`,1e6],wrapper:`span`},`${t}-${i.title}`)}),a(f,{children:c(p,{children:[i.description.map((e,t)=>c(`span`,{children:[a(`br`,{}),e]},`${t}-${e}`)),a(b,{to:`/about`,children:i.link})]})})]})},S=`/Portifolio/assets/perfil-CfeG43Qz.webp`,C=l(n)`
   width: 500px;
   height: 500px;
   max-width: 100%;
@@ -69,7 +69,7 @@ import{D as e,O as t,n,t as r}from"./index-Y62q3Tdo.js";import{t as i}from"./seo
     width: 240px;
     height: 240px;
   }
-`;function w(){return o(C,{src:S,alt:`imagem de Erik lima`,loading:`eager`,fetchpriority:`high`})}var T=l.section`
+`;function w(){return a(C,{src:S,alt:`imagem de Erik lima`,loading:`eager`,fetchpriority:`high`})}var T=l.section`
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -116,4 +116,4 @@ import{D as e,O as t,n,t as r}from"./index-Y62q3Tdo.js";import{t as i}from"./seo
       text-align: center;
     }
   }
-`,E={ptBR:{title:`Erik Ferreira Lima | Desenvolvedor Full Stack JavaScript`,description:`Portfólio de Erik Ferreira Lima, desenvolvedor full stack JavaScript: React, React Native, Node.js e TypeScript, projetos e contato.`},enUS:{title:`Erik Ferreira Lima | Full Stack JavaScript Developer`,description:`Erik Ferreira Lima's portfolio, full stack JavaScript developer: React, React Native, Node.js and TypeScript, projects and contact.`}},D=()=>{let{isLoading:r}=n();return i(E,`/`),o(T,{children:o(`section`,{children:r?a(s,{children:[o(e,{}),o(t,{})]}):a(s,{children:[o(x,{}),o(w,{})]})})})};export{D as default};
+`,E={ptBR:{title:`Erik Ferreira Lima | Desenvolvedor Full Stack JavaScript`,description:`Portfólio de Erik Ferreira Lima, desenvolvedor full stack JavaScript: React, React Native, Node.js e TypeScript, projetos e contato.`},enUS:{title:`Erik Ferreira Lima | Full Stack JavaScript Developer`,description:`Erik Ferreira Lima's portfolio, full stack JavaScript developer: React, React Native, Node.js and TypeScript, projects and contact.`}},D=()=>{let{isLoading:n}=r();return i(E,`/`),a(T,{children:a(`section`,{children:n?c(o,{children:[a(e,{}),a(t,{})]}):c(o,{children:[a(x,{}),a(w,{})]})})})};export{D as default};

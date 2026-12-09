@@ -1,4 +1,4 @@
-import{a as e}from"./rolldown-runtime-BWaJ3C7D.js";import{A as t,j as n,n as r}from"./index-Y62q3Tdo.js";import{t as i}from"./seo-FNl9OI9D.js";import{g as a,h as o,v as s}from"./vendor-f-S_iqeh.js";import{i as c,r as l}from"./vendor-styled-hHsDlxmx.js";var u=e(s()),d={sm:{breakpoint:`37.5rem`,max:`600px`},md:{breakpoint:`56.25rem`,max:`900px`},lg:{breakpoint:`75rem`,max:`1200px`}},f=c.main`
+import{a as e}from"./rolldown-runtime-BWaJ3C7D.js";import{M as t,j as n,r}from"./index-DW9_xQLe.js";import{t as i}from"./seo-Tv8rPUCb.js";import{_ as a,b as o,v as s}from"./vendor-rKtwcY0N.js";import{i as c,r as l}from"./vendor-styled-D1bfoA-X.js";var u=e(o()),d={sm:{breakpoint:`37.5rem`,max:`600px`},md:{breakpoint:`56.25rem`,max:`900px`},lg:{breakpoint:`75rem`,max:`1200px`}},f=c.main`
   display: block;
   width: 100%;
   margin-left: auto;
@@ -163,8 +163,13 @@ import{a as e}from"./rolldown-runtime-BWaJ3C7D.js";import{A as t,j as n,n as r}f
   box-sizing: content-box;
   padding: 0.22rem 0.7rem;
   border-radius: 999px;
-  border: 1px solid ${({theme:e})=>m(e).border};
-  color: ${p};
+  /* borda tema-ciente: a do vidro é branca translúcida — funciona no escuro,
+     mas sobre o card branco do claro o chip fica sem contorno; reusa o próprio
+     tom do texto (accentStrong #6b5502 com alpha) para delimitar com a mesma
+     família de cor */
+  border: 1px solid
+    ${({theme:e})=>e.mode===`dark`?m(e).border:`rgba(107, 85, 2, 0.35)`};
+  color: ${({theme:e})=>e.mode===`dark`?p:e.semantic.accentStrong};
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -174,7 +179,7 @@ import{a as e}from"./rolldown-runtime-BWaJ3C7D.js";import{A as t,j as n,n as r}f
   max-width: 900px;
   margin-top: -30px;
   padding-bottom: 6rem;
-`,w=e=>typeof e.level==`number`,T=3,E={ptBR:[`Básico`,`Intermediário`,`Avançado`],enUS:[`Basic`,`Intermediate`,`Advanced`]},D=(e,t)=>{let n=e<=2?0:e<=3?1:2;return E[t][n]},O={ptBR:`Nível`,enUS:`Level`},k=(e,t)=>Math.round(e+Math.random()*(t-e)),A=()=>(0,u.useMemo)(()=>{let e=[];for(let t=0;t<T;t+=1){let n=4+t*30;e.push({id:e.length,top:`${k(n,n+24)}%`,left:`${k(0,6)}%`,size:k(34,78)}),e.push({id:e.length,top:`${k(n,n+24)}%`,left:`${k(94,99)}%`,size:k(34,78)})}return e.push({id:e.length,top:`2px`,left:`${k(10,40)}%`,size:k(40,70)}),e.push({id:e.length,top:`calc(100% - 76px)`,left:`${k(55,88)}%`,size:k(40,70)}),e},[]),j=()=>{let{data:e,isLoading:n,language:i}=r(),s=A(),{skillsDetails:c}=e;return n?o(t,{}):o(C,{as:`div`,children:a(h,{children:[o(b,{"aria-hidden":`true`,"data-testid":`skills-decorations`,children:s.map(e=>o(x,{$top:e.top,$left:e.left,$size:e.size},e.id))}),c?.map((e,t)=>a(g,{"aria-label":e.title,children:[a(_,{children:[o(`h2`,{children:e.title}),o(`p`,{children:e.skills.some(w)?O[i]:``})]}),o(v,{children:e.skills.map((e,t)=>a(y,{children:[o(`h3`,{children:e.name}),w(e)?o(S,{children:D(Number(e.level),i)}):null]},`${e.name}-${t}`))})]},`${e.title}-${t}`))]})})},M=c(f)`
+`,w=e=>typeof e.level==`number`,T=3,E={ptBR:[`Básico`,`Intermediário`,`Avançado`],enUS:[`Basic`,`Intermediate`,`Advanced`]},D=(e,t)=>{let n=e<=2?0:e<=3?1:2;return E[t][n]},O={ptBR:`Nível`,enUS:`Level`},k=(e,t)=>Math.round(e+Math.random()*(t-e)),A=()=>(0,u.useMemo)(()=>{let e=[];for(let t=0;t<T;t+=1){let n=4+t*30;e.push({id:e.length,top:`${k(n,n+24)}%`,left:`${k(0,6)}%`,size:k(34,78)}),e.push({id:e.length,top:`${k(n,n+24)}%`,left:`${k(94,99)}%`,size:k(34,78)})}return e.push({id:e.length,top:`2px`,left:`${k(10,40)}%`,size:k(40,70)}),e.push({id:e.length,top:`calc(100% - 76px)`,left:`${k(55,88)}%`,size:k(40,70)}),e},[]),j=()=>{let{data:e,isLoading:t,language:i}=r(),o=A(),{skillsDetails:c}=e;return t?a(n,{}):a(C,{as:`div`,children:s(h,{children:[a(b,{"aria-hidden":`true`,"data-testid":`skills-decorations`,children:o.map(e=>a(x,{$top:e.top,$left:e.left,$size:e.size},e.id))}),c?.map((e,t)=>s(g,{"aria-label":e.title,children:[s(_,{children:[a(`h2`,{children:e.title}),a(`p`,{children:e.skills.some(w)?O[i]:``})]}),a(v,{children:e.skills.map((e,t)=>s(y,{children:[a(`h3`,{children:e.name}),w(e)?a(S,{children:D(Number(e.level),i)}):null]},`${e.name}-${t}`))})]},`${e.title}-${t}`))]})})},M=c(f)`
   margin-top: 90px;
   margin-bottom: 120px;
-`,N={ptBR:{title:`Habilidades | Erik Ferreira Lima`,description:`Habilidades de Erik Ferreira Lima: front-end com React e React Native, back-end com Node.js, bancos de dados, ferramentas e idiomas.`},enUS:{title:`Skills | Erik Ferreira Lima`,description:`Erik Ferreira Lima skills: front-end with React and React Native, back-end with Node.js, databases, tooling and languages.`}},P={ptBR:`Habilidades`,enUS:`Skills`},F=()=>{let{language:e}=r();return i(N,`/skills`),a(M,{children:[o(n,{as:`h1`,children:P[e]??P.ptBR}),o(j,{})]})};export{F as default};
+`,N={ptBR:{title:`Habilidades | Erik Ferreira Lima`,description:`Habilidades de Erik Ferreira Lima: front-end com React e React Native, back-end com Node.js, bancos de dados, ferramentas e idiomas.`},enUS:{title:`Skills | Erik Ferreira Lima`,description:`Erik Ferreira Lima skills: front-end with React and React Native, back-end with Node.js, databases, tooling and languages.`}},P={ptBR:`Habilidades`,enUS:`Skills`},F=()=>{let{language:e}=r();return i(N,`/skills`),s(M,{children:[a(t,{as:`h1`,children:P[e]??P.ptBR}),a(j,{})]})};export{F as default};
