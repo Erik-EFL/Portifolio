@@ -1,0 +1,65 @@
+name: Uptime probe
+
+# Sonda de disponibilidade do backend (Edge Function + Postgres) e do site
+# publicado. schedule só roda no default branch (nada acontece enquanto o
+# workflow existir só numa branch de feature; workflow_dispatch funciona em
+# qualquer branch). Falha do job = notificação por e-mail do dono do repo —
+# é essa a rota de alerta (nenhum serviço externo).
+on:
+  schedule:
+    - cron: '30 * * * *' # de hora em hora, minuto 30
+  workflow_dispatch:
+
+concurrency:
+  group: uptime-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    name: Probe (edge + site)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Probe da edge (/api/rows — o caminho quente do site)
+        env:
+          API_URL: ${{ secrets.PORTFOLIO_ADMIN_API_URL }}
+          ANON_KEY: ${{ secrets.PORTFOLIO_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$API_URL" ]; then
+            echo "::error::PORTFOLIO_ADMIN_API_URL não configurada como repo secret"
+            exit 1
+          fi
+
+          HTTP=$(curl -sS --max-time 30 -H "apikey: $ANON_KEY" -o "$RUNNER_TEMP/rows.json" -w '%{http_code}' "$API_URL/api/rows")
+          if [ "$HTTP" != "200" ]; then
+            echo "::error::edge respondeu $HTTP no /api/rows"
+            exit 1
+          fi
+
+          SECOES=$(jq 'length' "$RUNNER_TEMP/rows.json")
+          if [ "$SECOES" != "7" ]; then
+            echo "::error::contrato do conteúdo mudou: 7 seções esperadas, veio $SECOES"
+            exit 1
+          fi
+
+          if ! jq -e --argjson esperadas '["about","footer","footerCopyright","home","navigation","skills","skillsDetails"]' 'map(._id) | sort == $esperadas' "$RUNNER_TEMP/rows.json" > /dev/null; then
+            echo "::error::ids de seção divergem do contrato ({_id, key, value})"
+            cat "$RUNNER_TEMP/rows.json"
+            exit 1
+          fi
+
+      - name: Probe do site público (HTML servido com assets do build)
+        env:
+          SITE_URL: ${{ vars.PORTFOLIO_SITE_URL }}
+        run: |
+          SITE_URL="${SITE_URL:-https://erik-efl.github.io/Portifolio}"
+          HTTP=$(curl -sS --max-time 30 -o "$RUNNER_TEMP/site.html" -w '%{http_code}' "$SITE_URL/")
+          if [ "$HTTP" != "200" ]; then
+            echo "::error::site ($SITE_URL) respondeu $HTTP"
+            exit 1
+          fi
+
+          if ! grep -q "assets/" "$RUNNER_TEMP/site.html"; then
+            echo "::error::HTML sem assets/ — deploy velho preso no CDN ou fonte errada"
+            exit 1
+          fi

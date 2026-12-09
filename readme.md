@@ -1,5 +1,7 @@
 <h1 align="center"> ☀️ Portfolio 🔎</h1>
 
+[![CI/CD](https://github.com/Erik-EFL/Portifolio/actions/workflows/deploy.yml/badge.svg)](https://github.com/Erik-EFL/Portifolio/actions/workflows/deploy.yml)
+
 <div align="center" style=''>
 
 ![Preview](Carousel.gif)

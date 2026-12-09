@@ -3,16 +3,24 @@ import type { TLanguage } from '@/@types/portfolio.entity'
 /**
  * Rotas contadas como acesso. Precisa ser o mesmo conjunto aceito pela
  * `functions` (`PAGE_VIEW_PATHS`): rota fora daqui é recusada com 400.
- * `/admin` e `/contacts` ficam de fora — o painel é o dono se olhando.
+ * `/admin` fica de fora — o painel é o dono se olhando.
  */
-export const ANALYTICS_PATHS = ['home', 'about', 'skills', 'projects'] as const
+export const ANALYTICS_PATHS = [
+  'home',
+  'about',
+  'skills',
+  'projects',
+  'contact'
+] as const
 export type AnalyticsPath = (typeof ANALYTICS_PATHS)[number]
 
 const ROUTE_TO_PATH: Record<string, AnalyticsPath> = {
   '/': 'home',
   '/about': 'about',
   '/skills': 'skills',
-  '/projects': 'projects'
+  '/projects': 'projects',
+  '/contact': 'contact',
+  '/contacts': 'contact'
 }
 
 /**

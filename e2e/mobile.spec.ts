@@ -6,14 +6,24 @@ test.beforeEach(async ({ page }) => {
 })
 
 test.describe('navegação inferior (mobile)', () => {
-  test('mostra os 4 botões e navega por eles', async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'específico do mobile')
-
+  test('a barra inferior existe só no mobile e navega por ela', async ({
+    page,
+    isMobile
+  }) => {
     await page.goto('/')
 
     const barra = page.getByRole('navigation', { name: 'Navegação principal' })
+
+    if (!isMobile) {
+      // No desktop a navegação é o menu do topo: a barra fica fora da árvore.
+      await expect(barra).toBeHidden()
+      return
+    }
+
     await expect(barra).toBeVisible()
-    await expect(barra.getByRole('link')).toHaveCount(4)
+    // 5 links: início, sobre, habilidades, projetos e contato (o botão de
+    // tema não conta — é button, não link).
+    await expect(barra.getByRole('link')).toHaveCount(5)
 
     await barra.getByRole('link', { name: 'Habilidades' }).click()
 
@@ -23,17 +33,21 @@ test.describe('navegação inferior (mobile)', () => {
     )
   })
 
-  test('não exibe o menu do header no mobile', async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'específico do mobile')
-
+  test('o menu do topo só aparece no desktop', async ({ page, isMobile }) => {
     await page.goto('/')
 
-    await expect(page.locator('.navMenu')).toBeHidden()
+    const menuTopo = page.locator('.navMenu')
+
+    if (isMobile) {
+      await expect(menuTopo).toBeHidden()
+      return
+    }
+
+    await expect(menuTopo).toBeVisible()
   })
 
-  test('não cria scroll horizontal', async ({ page, isMobile }) => {
-    test.skip(!isMobile, 'específico do mobile')
-
+  test('não cria scroll horizontal', async ({ page }) => {
+    // Sem skip: o excesso de largura é um defeito em qualquer dispositivo.
     await page.goto('/skills')
 
     const overflow = await page.evaluate(

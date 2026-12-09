@@ -197,6 +197,13 @@ export const Dot = styled.span<IDotProps>`
  * dispensa inferência. O `level` numérico 1–5 continua o dado no banco e no
  * painel — a conversão para Básico/Intermediário/Avançado é só de leitura.
  */
+/**
+ * Cor do texto da etiqueta. O amarelo da marca (`DECORATION`) só passa no tema
+ * escuro: no claro, composto por cima do card branco, fica ~1.3:1 (WCAG pede
+ * 4.5:1 para texto pequeno) e é o amarelo saturado do print. `accentStrong` é
+ * o token de texto pequeno (6.4:1 no claro em `#F2F2F2`; no escuro é o próprio
+ * amarelo `#ffcb04`, próximo do tom anterior).
+ */
 export const SkillBadge = styled.span`
   /* largura única para todas: o min-width cobre a etiqueta mais larga
      (INTERMEDIÁRIO) na fonte mais larga do stack (Inter ≈ 9,28em de texto +
@@ -208,8 +215,15 @@ export const SkillBadge = styled.span`
   box-sizing: content-box;
   padding: 0.22rem 0.7rem;
   border-radius: 999px;
-  border: 1px solid ${({ theme }) => glass(theme).border};
-  color: ${DECORATION};
+  /* borda tema-ciente: a do vidro é branca translúcida — funciona no escuro,
+     mas sobre o card branco do claro o chip fica sem contorno; reusa o próprio
+     tom do texto (accentStrong #6b5502 com alpha) para delimitar com a mesma
+     família de cor */
+  border: 1px solid
+    ${({ theme }) =>
+      theme.mode === 'dark' ? glass(theme).border : 'rgba(107, 85, 2, 0.35)'};
+  color: ${({ theme }) =>
+    theme.mode === 'dark' ? DECORATION : theme.semantic.accentStrong};
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.06em;

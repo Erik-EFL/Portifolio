@@ -15,7 +15,8 @@ const PATH_LABELS: Record<AnalyticsPath, string> = {
   home: '/',
   about: '/about',
   skills: '/skills',
-  projects: '/projects'
+  projects: '/projects',
+  contact: '/contact'
 }
 const LANGUAGE_LABELS = { ptBR: 'Português', enUS: 'English' } as const
 

@@ -13,7 +13,7 @@ const siteUrlPlugin = siteUrl => ({
 })
 
 // Rotas públicas (o /admin fica de fora de propósito: é noindex).
-const SITEMAP_ROUTES = ['/', '/about', '/skills', '/projects']
+const SITEMAP_ROUTES = ['/', '/about', '/skills', '/projects', '/contact']
 
 // robots.txt também sai do build: o Sitemap citado tem que ser o mesmo
 // endereço público que o sitemap usa (PORTFOLIO_SITE_URL), então não pode viver
@@ -66,7 +66,9 @@ export default defineConfig(({ mode }) => {
   // VITE_* é legado: mantém deploys configurados antes da renomeação
   // funcionando até serem atualizados.
   const siteUrl = (
-    env.PORTFOLIO_SITE_URL || env.VITE_SITE_URL || DEFAULT_SITE_URL
+    env.PORTFOLIO_SITE_URL ||
+    env.VITE_SITE_URL ||
+    DEFAULT_SITE_URL
   ).replace(/\/+$/, '')
   // Projeto no GitHub Pages mora em subpasta (/Portifolio/); domínio próprio
   // mora na raiz. Quem decide é o ambiente de deploy, não o código.
@@ -84,7 +86,12 @@ export default defineConfig(({ mode }) => {
     plugins:
       mode === 'test'
         ? []
-        : [react(), siteUrlPlugin(siteUrl), sitemapPlugin(siteUrl), robotsPlugin(siteUrl)],
+        : [
+            react(),
+            siteUrlPlugin(siteUrl),
+            sitemapPlugin(siteUrl),
+            robotsPlugin(siteUrl)
+          ],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url))
@@ -133,13 +140,15 @@ export default defineConfig(({ mode }) => {
           'src/**/*.styled.ts',
           'src/Styles/**'
         ],
-        // Piso = cobertura real medida (44% de linhas): o objetivo é travar
-        // regressão, não fingir qualidade. Suba o piso junto com os testes.
+        // Piso = cobertura real medida menos ~2 pontos: (02/12) 44% iniciais,
+        // (09/12, caracterização) 92,87/85,65/91,89/93,78 e, após telemetria
+        // (09/12): 94,11/85,66/92,05/94,11. O objetivo é travar regressão, não
+        // fingir qualidade. Suba o piso junto com os testes.
         thresholds: {
-          statements: 43,
-          branches: 35,
-          functions: 38,
-          lines: 43
+          statements: 92,
+          branches: 83,
+          functions: 90,
+          lines: 92
         }
       }
     }

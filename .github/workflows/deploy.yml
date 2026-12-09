@@ -6,6 +6,10 @@ on:
       - main
   pull_request:
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     name: Build
@@ -43,22 +47,12 @@ jobs:
 
       - name: Build project
         env:
-          # Projeto do GitHub Pages vive em /Portifolio/. Ao usar domínio próprio,
-          # apague esta variável (e ajuste VITE_SITE_URL).
           VITE_BASE_PATH: /Portifolio/
-          # O login do admin e o conteúdo em runtime vivem no Supabase; os três
-          # valores são configuração pública do cliente (a chave anon é
-          # publishable), mas vão como secrets do repo para não ficarem no código.
-          # Sem eles, o painel /admin não passa do formulário de login. O nome
-          # dos secrets tem que casar com o envPrefix PORTFOLIO_ do vite.config.mjs.
           PORTFOLIO_SUPABASE_URL: ${{ secrets.PORTFOLIO_SUPABASE_URL }}
           PORTFOLIO_SUPABASE_ANON_KEY: ${{ secrets.PORTFOLIO_SUPABASE_ANON_KEY }}
           PORTFOLIO_ADMIN_API_URL: ${{ secrets.PORTFOLIO_ADMIN_API_URL }}
         run: npm run build
 
-      # GitHub Pages devolve 404 para /about, /skills e /projects quando a URL é
-      # aberta direto. Servir o index como 404.html entrega o app e preserva o
-      # link para quem chega de fora (e para o crawler).
       - name: Fallback de rotas (SPA)
         run: cp dist/index.html dist/404.html
 
@@ -86,6 +80,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Cache dos browsers do Playwright
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
       - name: Instalar navegador do Playwright
         run: npx playwright install --with-deps chromium
 
@@ -105,8 +105,6 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # O backend vive em supabase/functions (Deno) e tem testes próprios:
-      # sem este job, a validação de tipo e a suíte não rodavam em lugar nenhum.
       - name: Checkout repo
         uses: actions/checkout@v4
 
@@ -126,8 +124,7 @@ jobs:
     needs: [build, e2e]
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    # O passo final empurra o dist para a branch gh-pages; sem isto o
-    # GITHUB_TOKEN (read-only por padrão) toma 403 de github-actions[bot].
+
     permissions:
       contents: write
 

@@ -58,7 +58,13 @@ Deno.test("summarizeDailyDocuments: soma por rota e por idioma", () => {
     now,
   );
 
-  assert.deepEqual(summary.totals.paths, { home: 2, about: 1, skills: 1, projects: 0 });
+  assert.deepEqual(summary.totals.paths, {
+    home: 2,
+    about: 1,
+    skills: 1,
+    projects: 0,
+    contact: 0,
+  });
   assert.deepEqual(summary.totals.languages, { ptBR: 2, enUS: 2 });
 });
 

@@ -1,10 +1,10 @@
 {
-  "numTotalTestSuites": 4,
-  "numPassedTestSuites": 4,
+  "numTotalTestSuites": 12,
+  "numPassedTestSuites": 12,
   "numFailedTestSuites": 0,
   "numPendingTestSuites": 0,
-  "numTotalTests": 7,
-  "numPassedTests": 7,
+  "numTotalTests": 21,
+  "numPassedTests": 21,
   "numFailedTests": 0,
   "numPendingTests": 0,
   "numTodoTests": 0,
@@ -24,103 +24,275 @@
     "updated": 0,
     "didUpdate": false
   },
-  "startTime": 1796235482576,
+  "startTime": 1796846948592,
   "success": true,
   "testResults": [
     {
       "assertionResults": [
         {
-          "ancestorTitles": ["Navegação inferior (mobile)"],
-          "fullName": "Navegação inferior (mobile) usa os rótulos traduzidos vindos do conteúdo, não a posição no array",
+          "ancestorTitles": ["shouldSendTelemetry"],
+          "fullName": "shouldSendTelemetry segue as mesmas regras do page-view (produção, flag, DNT e API)",
           "status": "passed",
-          "title": "usa os rótulos traduzidos vindos do conteúdo, não a posição no array",
-          "duration": 42.78240000000005,
+          "title": "segue as mesmas regras do page-view (produção, flag, DNT e API)",
+          "duration": 2.8987999999999374,
           "failureMessages": [],
           "meta": {},
           "tags": [],
           "benchmarks": []
         },
         {
-          "ancestorTitles": ["Navegação inferior (mobile)"],
-          "fullName": "Navegação inferior (mobile) mantém a ordem fixa da barra e casa o rótulo pelo link",
+          "ancestorTitles": ["postBeacon"],
+          "fullName": "postBeacon envia POST JSON com keepalive para a rota pedida",
           "status": "passed",
-          "title": "mantém a ordem fixa da barra e casa o rótulo pelo link",
-          "duration": 4.555399999999963,
+          "title": "envia POST JSON com keepalive para a rota pedida",
+          "duration": 2.205799999999954,
           "failureMessages": [],
           "meta": {},
           "tags": [],
           "benchmarks": []
         },
         {
-          "ancestorTitles": ["Navegação inferior (mobile)"],
-          "fullName": "Navegação inferior (mobile) cai no rótulo padrão quando o conteúdo não tem aquele link",
+          "ancestorTitles": ["postBeacon"],
+          "fullName": "postBeacon responde false sem lançar quando o fetch falha ou o servidor recusa",
           "status": "passed",
-          "title": "cai no rótulo padrão quando o conteúdo não tem aquele link",
-          "duration": 3.100400000000036,
+          "title": "responde false sem lançar quando o fetch falha ou o servidor recusa",
+          "duration": 1.1662999999998647,
           "failureMessages": [],
           "meta": {},
           "tags": [],
           "benchmarks": []
         },
         {
-          "ancestorTitles": ["Navegação inferior (mobile)"],
-          "fullName": "Navegação inferior (mobile) marca como ativo o link da rota atual",
+          "ancestorTitles": ["postBeacon"],
+          "fullName": "postBeacon não envia nada quando o gate desliga (fora de produção sem a flag)",
           "status": "passed",
-          "title": "marca como ativo o link da rota atual",
-          "duration": 2.730099999999993,
+          "title": "não envia nada quando o gate desliga (fora de produção sem a flag)",
+          "duration": 0.6611000000000331,
           "failureMessages": [],
           "meta": {},
           "tags": [],
           "benchmarks": []
         }
       ],
-      "startTime": 1796235484511,
-      "endTime": 1796235484563.73,
+      "startTime": 1796846949719,
+      "endTime": 1796846949725.6611,
       "status": "passed",
       "message": "",
-      "name": "C:/Users/erike/Projetos/Pessoais/Portifolio/src/components/Mobile/Navegação.mobile.test.tsx"
+      "name": "C:/Users/erike/Projetos/Pessoais/Portifolio/src/telemetry/beacon.test.ts"
     },
     {
       "assertionResults": [
         {
-          "ancestorTitles": ["Home / Content"],
-          "fullName": "Home / Content mostra o badge, o nome e a descrição do conteúdo",
+          "ancestorTitles": ["shouldCapture"],
+          "fullName": "shouldCapture permite dentro do teto da sessão e do throttle",
           "status": "passed",
-          "title": "mostra o badge, o nome e a descrição do conteúdo",
-          "duration": 76.28539999999998,
+          "title": "permite dentro do teto da sessão e do throttle",
+          "duration": 2.8937999999998283,
           "failureMessages": [],
           "meta": {},
           "tags": [],
           "benchmarks": []
         },
         {
-          "ancestorTitles": ["Home / Content"],
-          "fullName": "Home / Content oferece o link para a página sobre",
+          "ancestorTitles": ["telemetryPath"],
+          "fullName": "telemetryPath descarta o basename do GitHub Pages antes de etiquetar",
           "status": "passed",
-          "title": "oferece o link para a página sobre",
-          "duration": 4.5323000000000775,
+          "title": "descarta o basename do GitHub Pages antes de etiquetar",
+          "duration": 0.5703999999998359,
           "failureMessages": [],
           "meta": {},
           "tags": [],
           "benchmarks": []
         },
         {
-          "ancestorTitles": ["Home / Content"],
-          "fullName": "Home / Content o nome é o h1 e só o cargo espera o carregamento",
+          "ancestorTitles": ["telemetryPath"],
+          "fullName": "telemetryPath limita o comprimento da etiqueta",
           "status": "passed",
-          "title": "o nome é o h1 e só o cargo espera o carregamento",
-          "duration": 3.1392000000000735,
+          "title": "limita o comprimento da etiqueta",
+          "duration": 0.36629999999991014,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": ["captureError"],
+          "fullName": "captureError descreve e envia o erro com source, rota e stack",
+          "status": "passed",
+          "title": "descreve e envia o erro com source, rota e stack",
+          "duration": 6.841200000000072,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": ["captureError"],
+          "fullName": "captureError throttle por fingerprint: erro repetido seguido não é reenviado",
+          "status": "passed",
+          "title": "throttle por fingerprint: erro repetido seguido não é reenviado",
+          "duration": 0.9906000000000859,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": ["captureError"],
+          "fullName": "captureError não envia quando o gate desliga (fora de produção sem a flag)",
+          "status": "passed",
+          "title": "não envia quando o gate desliga (fora de produção sem a flag)",
+          "duration": 0.7269999999998618,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": ["captureError"],
+          "fullName": "captureError descreve objetos com message e strings cruas sem lançar",
+          "status": "passed",
+          "title": "descreve objetos com message e strings cruas sem lançar",
+          "duration": 1.2488999999998214,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": ["initTelemetry"],
+          "fullName": "initTelemetry instala listeners idempotentes e relata erro de script de window",
+          "status": "passed",
+          "title": "instala listeners idempotentes e relata erro de script de window",
+          "duration": 1.7927999999999429,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": ["initTelemetry"],
+          "fullName": "initTelemetry relata unhandledrejection com a razão",
+          "status": "passed",
+          "title": "relata unhandledrejection com a razão",
+          "duration": 0.8806999999999334,
           "failureMessages": [],
           "meta": {},
           "tags": [],
           "benchmarks": []
         }
       ],
-      "startTime": 1796235484510,
-      "endTime": 1796235484594.1392,
+      "startTime": 1796846949738,
+      "endTime": 1796846949754.8806,
       "status": "passed",
       "message": "",
-      "name": "C:/Users/erike/Projetos/Pessoais/Portifolio/src/pages/Home/components/Content/Content.test.tsx"
+      "name": "C:/Users/erike/Projetos/Pessoais/Portifolio/src/telemetry/capture.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["initWebVitals"],
+          "fullName": "initWebVitals registra as cinco métricas e envia beacon com source e visitante",
+          "status": "passed",
+          "title": "registra as cinco métricas e envia beacon com source e visitante",
+          "duration": 5.713700000000017,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": ["initWebVitals"],
+          "fullName": "initWebVitals não envia vital quando não há identificador de visitante",
+          "status": "passed",
+          "title": "não envia vital quando não há identificador de visitante",
+          "duration": 0.6872000000000753,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": ["initWebVitals"],
+          "fullName": "initWebVitals import falhando vira ausência de dado, não erro na página",
+          "status": "passed",
+          "title": "import falhando vira ausência de dado, não erro na página",
+          "duration": 0.5458999999998468,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": ["initWebVitals"],
+          "fullName": "initWebVitals gate fechado (fora de produção sem a flag) não envia nada",
+          "status": "passed",
+          "title": "gate fechado (fora de produção sem a flag) não envia nada",
+          "duration": 0.5186000000001059,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796846949745,
+      "endTime": 1796846949752.546,
+      "status": "passed",
+      "message": "",
+      "name": "C:/Users/erike/Projetos/Pessoais/Portifolio/src/telemetry/web-vitals.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": ["ErrorBoundary"],
+          "fullName": "ErrorBoundary renderiza os filhos quando não há erro",
+          "status": "passed",
+          "title": "renderiza os filhos quando não há erro",
+          "duration": 18.894199999999955,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": ["ErrorBoundary"],
+          "fullName": "ErrorBoundary mostra a mensagem de erro em vez de tela em branco",
+          "status": "passed",
+          "title": "mostra a mensagem de erro em vez de tela em branco",
+          "duration": 59.09230000000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": ["ErrorBoundary"],
+          "fullName": "ErrorBoundary usa o fallback customizado quando fornecido",
+          "status": "passed",
+          "title": "usa o fallback customizado quando fornecido",
+          "duration": 3.27599999999984,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        },
+        {
+          "ancestorTitles": ["ErrorBoundary"],
+          "fullName": "ErrorBoundary relata o erro ao telemetry além do console",
+          "status": "passed",
+          "title": "relata o erro ao telemetry além do console",
+          "duration": 5.656500000000051,
+          "failureMessages": [],
+          "meta": {},
+          "tags": [],
+          "benchmarks": []
+        }
+      ],
+      "startTime": 1796846949724,
+      "endTime": 1796846949810.6565,
+      "status": "passed",
+      "message": "",
+      "name": "C:/Users/erike/Projetos/Pessoais/Portifolio/src/components/ErrorBoundary/ErrorBoundary.test.tsx"
     }
   ]
 }

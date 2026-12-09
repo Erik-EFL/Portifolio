@@ -78,6 +78,7 @@ const emptyPaths = (): Record<PageViewPath, number> => ({
   about: 0,
   skills: 0,
   projects: 0,
+  contact: 0,
 });
 
 const emptyLanguages = (): Record<ResumeLanguage, number> => ({ ptBR: 0, enUS: 0 });

@@ -2,6 +2,7 @@ import {
   BiBookOpen,
   BiBriefcase,
   BiComment,
+  BiEnvelope,
   BiHome,
   BiMoon,
   BiSun
@@ -17,7 +18,8 @@ const ITEMS: { link: string; icon: IconType; fallback: string }[] = [
   { link: '/', icon: BiHome, fallback: 'Início' },
   { link: '/about', icon: BiComment, fallback: 'Sobre' },
   { link: '/skills', icon: BiBriefcase, fallback: 'Habilidades' },
-  { link: '/projects', icon: BiBookOpen, fallback: 'Projetos' }
+  { link: '/projects', icon: BiBookOpen, fallback: 'Projetos' },
+  { link: '/contact', icon: BiEnvelope, fallback: 'Contato' }
 ]
 
 /**

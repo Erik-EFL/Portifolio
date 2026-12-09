@@ -32,7 +32,13 @@ export type ResumeLanguage = "ptBR" | "enUS";
  * Rotas que contam como acesso na tela de acessos. O painel `/admin` fica de
  * fora de propósito: é o dono conferindo o próprio painel, não visita.
  */
-export const PAGE_VIEW_PATHS = ["home", "about", "skills", "projects"] as const;
+export const PAGE_VIEW_PATHS = [
+  "home",
+  "about",
+  "skills",
+  "projects",
+  "contact",
+] as const;
 export type PageViewPath = (typeof PAGE_VIEW_PATHS)[number];
 
 /** Janela padrão e teto da tela de acessos; o teto evita varredura grande. */
@@ -257,4 +263,122 @@ export function validateAnalyticsDays(value: string | null): number {
     );
   }
   return days;
+}
+
+// ============== Telemetria (erros do cliente + web vitals) ==============
+
+export const TELEMETRY_SOURCES = ["front", "admin"] as const;
+export type TelemetrySource = (typeof TELEMETRY_SOURCES)[number];
+
+export const VITAL_METRICS = ["LCP", "CLS", "INP", "FCP", "TTFB"] as const;
+export type VitalMetric = (typeof VITAL_METRICS)[number];
+
+const VITAL_RATINGS = ["good", "needs-improvement", "poor"] as const;
+export type VitalRating = (typeof VITAL_RATINGS)[number];
+
+export interface ErrorReportInput {
+  source: TelemetrySource;
+  name: string;
+  message: string;
+  stack?: string;
+  path?: string;
+  extra?: JsonValue;
+}
+
+export interface VitalBeaconInput {
+  source: TelemetrySource;
+  metric: VitalMetric;
+  value: number;
+  rating?: VitalRating;
+  path?: string;
+  visitorId: string;
+}
+
+const TELEMETRY_SOURCE_SET: ReadonlySet<string> = new Set(TELEMETRY_SOURCES);
+const VITAL_METRIC_SET: ReadonlySet<string> = new Set(VITAL_METRICS);
+const VITAL_RATING_SET: ReadonlySet<string> = new Set(VITAL_RATINGS);
+
+const MAX_ERROR_MESSAGE_CHARS = 2_000;
+const MAX_ERROR_STACK_CHARS = 8_192;
+const MAX_TELEMETRY_PATH_CHARS = 210;
+const MAX_ERROR_EXTRA_CHARS = 4_000;
+const MAX_VITAL_VALUE = 60_000;
+
+const toOptionalText = (value: unknown, maxChars: number, label: string): string | undefined => {
+  if (value === undefined || value === null) return undefined;
+  if (typeof value !== "string") throw new InputValidationError(`${label} must be a string.`);
+  return value.slice(0, maxChars) || undefined;
+};
+
+/** Campo auxiliar: inválido não derruba o relatório inteiro, só é descartado. */
+function validateErrorExtra(value: unknown): JsonValue | undefined {
+  if (value === undefined || value === null) return undefined;
+  if (!validateJsonValue(value, 0, { nodes: 0 })) return undefined;
+  if (byteLength(JSON.stringify(value) ?? "") > MAX_ERROR_EXTRA_CHARS) return undefined;
+  return value as JsonValue;
+}
+
+/**
+ * Beacon público: a validação é a única barreira (mesma tese do pageview) —
+ * só source conhecido, campos conhecidos e tamanhos pequenos passam.
+ */
+export function validateErrorReport(value: unknown): ErrorReportInput {
+  if (!isRecord(value)) throw new InputValidationError("Error report payload must be an object.");
+  assertOnlyKeys(value, ["source", "name", "message", "stack", "path", "extra"]);
+
+  if (typeof value.source !== "string" || !TELEMETRY_SOURCE_SET.has(value.source)) {
+    throw new InputValidationError("Error report source is invalid.");
+  }
+  if (typeof value.message !== "string" || value.message.trim().length === 0) {
+    throw new InputValidationError("Error report message is required.");
+  }
+
+  return {
+    source: value.source as TelemetrySource,
+    name: toOptionalText(value.name, 120, "Error report name") ?? "Error",
+    message: value.message.slice(0, MAX_ERROR_MESSAGE_CHARS),
+    stack: toOptionalText(value.stack, MAX_ERROR_STACK_CHARS, "Error report stack"),
+    path: toOptionalText(value.path, MAX_TELEMETRY_PATH_CHARS, "Error report path"),
+    extra: validateErrorExtra(value.extra),
+  };
+}
+
+export function validateVitalBeacon(value: unknown): VitalBeaconInput {
+  if (!isRecord(value)) throw new InputValidationError("Web vitals payload must be an object.");
+  assertOnlyKeys(value, ["source", "metric", "value", "rating", "path", "visitorId"]);
+
+  if (typeof value.source !== "string" || !TELEMETRY_SOURCE_SET.has(value.source)) {
+    throw new InputValidationError("Web vitals source is invalid.");
+  }
+  if (typeof value.metric !== "string" || !VITAL_METRIC_SET.has(value.metric)) {
+    throw new InputValidationError("Web vitals metric is not tracked.");
+  }
+  if (
+    typeof value.value !== "number" ||
+    !Number.isFinite(value.value) ||
+    value.value < 0 ||
+    value.value > MAX_VITAL_VALUE
+  ) {
+    throw new InputValidationError("Web vitals value is out of range.");
+  }
+  if (typeof value.visitorId !== "string" || !VISITOR_ID_PATTERN.test(value.visitorId)) {
+    throw new InputValidationError("Web vitals visitor id is invalid.");
+  }
+
+  let rating: VitalRating | undefined;
+  if (value.rating !== undefined) {
+    if (typeof value.rating !== "string" || !VITAL_RATING_SET.has(value.rating)) {
+      throw new InputValidationError("Web vitals rating is invalid.");
+    }
+    rating = value.rating as VitalRating;
+  }
+
+  return {
+    source: value.source as TelemetrySource,
+    metric: value.metric as VitalMetric,
+    value: value.value,
+    rating,
+    path: toOptionalText(value.path, MAX_TELEMETRY_PATH_CHARS, "Web vitals path"),
+    visitorId: value.visitorId,
+  };
 }

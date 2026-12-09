@@ -15,6 +15,7 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "verify": "npm run typecheck && npm run lint && npm run test && npm run test:edge && npm run build",
+    "verify:full": "npm run verify && npm run test:e2e",
     "prepare": "husky",
     "preview": "vite preview --port 8080",
     "test:edge": "deno test --allow-all --config supabase/functions/deno.json supabase/functions/api",
@@ -35,6 +36,7 @@
     "remixicon": "^2.5.0",
     "styled-components": "^6.1.11",
     "use-country-info": "^1.0.26",
+    "web-vitals": "^4.2.4",
     "zustand": "^5.0.15"
   },
   "engines": {
