@@ -24,10 +24,15 @@ describe('resolveAnalyticsPath', () => {
     expect(resolveAnalyticsPath('/Portifolio/skills')).toBeUndefined()
   })
 
-  it('ignora barra final, painel e rotas desconhecidas', () => {
+  it('ignora barra final e rotas fora do mapa; o painel nunca conta', () => {
     expect(resolveAnalyticsPath('/projects/')).toBe('projects')
     expect(resolveAnalyticsPath('/admin')).toBeUndefined()
-    expect(resolveAnalyticsPath('/contacts')).toBeUndefined()
+    expect(resolveAnalyticsPath('/nao-existe')).toBeUndefined()
+  })
+
+  it('conta as rotas novas do mapa de navegação', () => {
+    expect(resolveAnalyticsPath('/contact')).toBe('contact')
+    expect(resolveAnalyticsPath('/contacts')).toBe('contact')
   })
 })
 

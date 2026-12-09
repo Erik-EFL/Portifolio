@@ -34,9 +34,11 @@ describe('Navegação inferior (mobile)', () => {
       'Home',
       'About',
       'Skills',
-      'Projects'
+      'Projects',
+      'Contato'
     ])
     expect(links[0]).toHaveAttribute('href', '/')
+    expect(links.at(-1)).toHaveAttribute('href', '/contact')
   })
 
   it('mantém a ordem fixa da barra e casa o rótulo pelo link', () => {
@@ -54,13 +56,15 @@ describe('Navegação inferior (mobile)', () => {
       '/',
       '/about',
       '/skills',
-      '/projects'
+      '/projects',
+      '/contact'
     ])
     expect(links.map(link => link.textContent)).toEqual([
       'Home',
       'About',
       'Skills',
-      'Projects'
+      'Projects',
+      'Contato'
     ])
   })
 
@@ -73,7 +77,8 @@ describe('Navegação inferior (mobile)', () => {
       'Início',
       'Sobre',
       'Habilidades',
-      'Projetos'
+      'Projetos',
+      'Contato'
     ])
   })
 

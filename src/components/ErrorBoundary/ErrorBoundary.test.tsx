@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import ErrorBoundary from './ErrorBoundary'
+import { captureError } from '@/telemetry'
+
+vi.mock('@/telemetry', () => ({
+  captureError: vi.fn(),
+  telemetryPath: vi.fn((path: string) => path)
+}))
 
 const Explode = () => {
   throw new Error('falha proposital')
@@ -44,6 +50,24 @@ describe('ErrorBoundary', () => {
     )
 
     expect(screen.getByText('fallback custom')).toBeInTheDocument()
+
+    consoleError.mockRestore()
+  })
+
+  it('relata o erro ao telemetry além do console', () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    vi.mocked(captureError).mockClear()
+
+    render(
+      <ErrorBoundary>
+        <Explode />
+      </ErrorBoundary>
+    )
+
+    expect(captureError).toHaveBeenCalledWith(
+      expect.objectContaining({ message: 'falha proposital' }),
+      expect.objectContaining({ extra: expect.anything() })
+    )
 
     consoleError.mockRestore()
   })

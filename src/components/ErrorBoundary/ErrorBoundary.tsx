@@ -1,5 +1,6 @@
 import { Component } from 'react'
 import type { ErrorInfo, ReactNode } from 'react'
+import { captureError, telemetryPath } from '@/telemetry'
 
 interface IErrorBoundaryProps {
   children: ReactNode
@@ -47,6 +48,15 @@ export class ErrorBoundary extends Component<
       error,
       info.componentStack
     )
+    // O beacon é o registro durável: o console só existe com devtools abertas.
+    // O throttle do captureError evita reenvio em cascata do mesmo erro.
+    captureError(error, {
+      path:
+        typeof window !== 'undefined'
+          ? telemetryPath(window.location.pathname)
+          : undefined,
+      extra: { componentStack: info.componentStack ?? undefined }
+    })
   }
 
   render(): ReactNode {

@@ -1,0 +1,29 @@
+# Gate de pré-push: espelho local do job "Build" da Actions. A rede final é o
+# CI, mas o push não deveria morrer 8 minutos depois por um erro que roda aqui
+# em ~2 minutos. O coverage (thresholds) e o e2e ficam só no Actions.
+# Como no pre-commit, TUDO via node direto, de propósito: o Windows bloqueia o
+# cygpath.exe do Git de Program Files (Controle de Aplicativo, WinError 4551) e
+# o script-shell do npm é o git-bash — qualquer shim de .bin chama cygpath e
+# quebra fora dos terminais do Hermes. `npm run verify` aqui falharia sem
+# nenhum motivo de código. Bypass de emergência: git push --no-verify.
+
+# 1) Typecheck do projeto inteiro (tsc não aceita arquivo isolado)
+node node_modules/@typescript/native/bin/tsc --noEmit || exit 1
+
+# 2) Lint com prettier embutido — mesma linha do npm script "lint"
+node node_modules/eslint/bin/eslint.js src --ext .ts,.tsx --max-warnings 0 || exit 1
+
+# 3) Suíte completa do front
+node node_modules/vitest/vitest.mjs run || exit 1
+
+# 4) Backend Deno quando o binário está no PATH do shell. O job "edge" da
+#    Actions cobre o mesmo par lint+test — ausência local não enfraquece o
+#    fluxo, só reduz a redundância.
+if command -v deno >/dev/null 2>&1; then
+  deno test --allow-all --config supabase/functions/deno.json supabase/functions/api || exit 1
+else
+  echo "(deno fora do PATH: pulando test:edge local — o job edge da Actions cobre)"
+fi
+
+# 5) Build de produção (mesmo comando do CI; sem envs, o fallback estático é ok)
+node node_modules/vite/bin/vite.js build || exit 1

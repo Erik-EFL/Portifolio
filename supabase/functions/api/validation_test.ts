@@ -13,7 +13,9 @@ import {
   validatePdf,
   validateResumeLanguage,
   validateRowId,
+  validateErrorReport,
   validateUpdateRow,
+  validateVitalBeacon,
 } from "./validation.ts";
 
 const bytes = (text: string): Uint8Array => new TextEncoder().encode(text);
@@ -173,4 +175,81 @@ Deno.test("analytics: janela de dias", () => {
   assert.throws(() => validateAnalyticsDays("91"), InputValidationError);
   assert.throws(() => validateAnalyticsDays("trinta"), InputValidationError);
   assert.throws(() => validateAnalyticsDays("-5"), InputValidationError);
+});
+
+const validErrorReport = {
+  source: "front",
+  name: "Error",
+  message: "Failed to load module script",
+  stack: "at load (app.js:1)",
+  path: "/Portifolio/",
+} as const;
+
+Deno.test("telemetria: relatório de erro aceita campos conhecidos e trunca o longo", () => {
+  const report = validateErrorReport({ ...validErrorReport, extra: { release: "v1" } });
+  assert.equal(report.source, "front");
+  assert.equal(report.message, "Failed to load module script");
+  assert.equal(report.stack, "at load (app.js:1)");
+  assert.equal(report.path, "/Portifolio/");
+  assert.deepEqual(report.extra, { release: "v1" });
+
+  const minimal = validateErrorReport({ source: "admin", message: "boom" });
+  assert.equal(minimal.name, "Error");
+  assert.equal(minimal.stack, undefined);
+  assert.equal(minimal.path, undefined);
+  assert.equal(minimal.extra, undefined);
+
+  const huge = validateErrorReport({
+    source: "front",
+    message: "b".repeat(5_000),
+    stack: "s".repeat(10_000),
+  });
+  assert.equal(huge.message.length, 2_000);
+  assert.equal(huge.stack?.length, 8_192);
+});
+
+Deno.test("telemetria: relatório de erro recusa payload aberto e descarta extra inválido", () => {
+  assert.throws(() => validateErrorReport(null), InputValidationError);
+  assert.throws(() => validateErrorReport([validErrorReport]), InputValidationError);
+  assert.throws(() => validateErrorReport({ source: "desconhecido", message: "x" }), InputValidationError);
+  assert.throws(() => validateErrorReport({ source: "front", message: "   " }), InputValidationError);
+  assert.throws(() => validateErrorReport({ source: "front", message: "x", sobra: true }), InputValidationError);
+  assert.throws(() => validateErrorReport({ source: "front", message: "x", path: 5 }), InputValidationError);
+  assert.throws(() => validateErrorReport({ source: "front", message: "x", name: 7 }), InputValidationError);
+
+  assert.throws(
+    () => validateErrorReport({ ...validErrorReport, stack: { proto: true } }),
+    InputValidationError,
+  );
+  const badExtra = validateErrorReport({ source: "front", message: "x", extra: { constructor: 1 } });
+  assert.equal(badExtra.extra, undefined, "extra inválido é descartado, não derruba o relatório");
+});
+
+const validVital = {
+  source: "front",
+  metric: "CLS",
+  value: 0.02,
+  rating: "good",
+  path: "/",
+  visitorId: "3f0a1b2c-9d4e-4a55-8b1f-2c3d4e5f6a7b",
+} as const;
+
+Deno.test("telemetria: beacon de vital aceita métricas conhecidas", () => {
+  assert.equal(validateVitalBeacon(validVital).metric, "CLS");
+  assert.equal(validateVitalBeacon({ ...validVital, metric: "INP" }).metric, "INP");
+  const semRating = validateVitalBeacon({ ...validVital, rating: undefined });
+  assert.equal(semRating.rating, undefined);
+  const teto = validateVitalBeacon({ ...validVital, metric: "TTFB", value: 60_000 });
+  assert.equal(teto.value, 60_000);
+});
+
+Deno.test("telemetria: beacon de vital recusa lista fechada e intervalo", () => {
+  assert.throws(() => validateVitalBeacon({ ...validVital, metric: "FPS" }), InputValidationError);
+  assert.throws(() => validateVitalBeacon({ ...validVital, value: -1 }), InputValidationError);
+  assert.throws(() => validateVitalBeacon({ ...validVital, value: 60_001 }), InputValidationError);
+  assert.throws(() => validateVitalBeacon({ ...validVital, value: "12" }), InputValidationError);
+  assert.throws(() => validateVitalBeacon({ ...validVital, rating: "otima" }), InputValidationError);
+  assert.throws(() => validateVitalBeacon({ ...validVital, visitorId: "curto" }), InputValidationError);
+  assert.throws(() => validateVitalBeacon({ ...validVital, source: "painel" }), InputValidationError);
+  assert.throws(() => validateVitalBeacon(null), InputValidationError);
 });

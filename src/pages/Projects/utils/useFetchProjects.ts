@@ -18,7 +18,15 @@ const IGNORED_REPOS = [
   'Lesons-Learned-Project',
   'nlwReturn',
   'Desafio-React',
-  'GamingLife'
+  'GamingLife',
+  'AppDelivery',
+  'Chefinho',
+  'JobsInsights',
+  'Jouney',
+  'pokedex',
+  'Portifolio',
+  'Primeiro-Portif-lio-',
+  'Solar-System'
 ]
 
 /**
@@ -39,6 +47,25 @@ const isProject = (value: unknown): value is IProject => {
 }
 
 /**
+ * `homepage` é texto livre do dono do repositório e chega muitas vezes sem
+ * scheme ("querybox.vercel.app"). Como href, valor sem protocolo é resolvedo
+ * pelo browser como CAMINHO RELATIVO — a origem atual é colada na frente
+ * (localhost:5173/querybox.vercel.app, ou o domínio do deploy em produção) e o
+ * botão "Site" nunca sai da página. Normaliza para URL absoluta aqui: o mesmo
+ * parser atende à busca na API e à leitura do cache.
+ */
+const normalizeHomepage = (
+  homepage: IProject['homepage']
+): IProject['homepage'] => {
+  if (typeof homepage !== 'string') return null
+
+  const trimmed = homepage.trim()
+  if (!trimmed) return null
+
+  return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+}
+
+/**
  * Um repositório com formato inesperado é descartado em vez de derrubar a
  * página: o portfólio continua mostrando os outros. Payload que nem é lista é
  * erro de contrato e falha alto.
@@ -48,7 +75,10 @@ export const parseProjects = (payload: unknown): IProject[] => {
     throw new Error('GitHub API não devolveu uma lista de repositórios.')
   }
 
-  return payload.filter(isProject)
+  return payload.filter(isProject).map(project => ({
+    ...project,
+    homepage: normalizeHomepage(project.homepage)
+  }))
 }
 
 /**

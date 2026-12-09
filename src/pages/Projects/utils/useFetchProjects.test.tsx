@@ -43,6 +43,30 @@ describe('parseProjects', () => {
     expect(resultado[0]).toMatchObject({ id: 7, name: 'Valido' })
   })
 
+  it('normaliza homepage sem scheme para URL absoluta (href navegável)', () => {
+    const resultado = parseProjects([
+      repositorio({
+        id: 1,
+        name: 'SemScheme',
+        homepage: 'querybox.vercel.app'
+      }),
+      repositorio({
+        id: 2,
+        name: 'ComScheme',
+        homepage: 'https://caveman.so/'
+      }),
+      repositorio({ id: 3, name: 'ComEspaço', homepage: '  winehackathon  ' }),
+      repositorio({ id: 4, name: 'Vazia', homepage: '   ' }),
+      repositorio({ id: 5, name: 'Nula', homepage: null })
+    ])
+
+    expect(resultado[0].homepage).toBe('https://querybox.vercel.app')
+    expect(resultado[1].homepage).toBe('https://caveman.so/')
+    expect(resultado[2].homepage).toBe('https://winehackathon')
+    expect(resultado[3].homepage).toBeNull()
+    expect(resultado[4].homepage).toBeNull()
+  })
+
   it('falha alto quando o payload não é uma lista', () => {
     expect(() => parseProjects({ message: 'API rate limit exceeded' })).toThrow(
       /não devolveu uma lista/
@@ -60,7 +84,7 @@ describe('useFetchProjects', () => {
         json: async () => [
           repositorio({ id: 1, name: 'AppDelivery' }),
           repositorio({ id: 2, name: 'fork-de-alguem', fork: true }),
-          repositorio({ id: 3, name: 'projetos' })
+          repositorio({ id: 3, name: 'Query-box-Game' })
         ]
       })
     )
@@ -70,7 +94,7 @@ describe('useFetchProjects', () => {
     })
 
     await waitFor(() => expect(result.current.projects).toHaveLength(1))
-    expect(result.current.projects[0].name).toBe('AppDelivery')
+    expect(result.current.projects[0].name).toBe('Query-box-Game')
     expect(result.current.isLoading).toBe(false)
     expect(result.current.error).toBeNull()
   })

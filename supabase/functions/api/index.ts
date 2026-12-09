@@ -1,4 +1,5 @@
 import { requireAdministrator } from "./admin-auth.ts";
+import { recordAdminAudit, recordAdminAuditFailure, createAdminAuditEntry } from "./audit.ts";
 import { recordPageView, requireAnalyticsClient } from "./analytics.ts";
 import { resolveCors, type CorsOutcome } from "./cors.ts";
 import {
@@ -11,6 +12,7 @@ import {
 } from "./content.ts";
 import { getSupabaseClient } from "./supabase-client.ts";
 import { listResumeAvailability, resumeDownloadResponse, saveResumeFile } from "./resumes.ts";
+import { recordErrorReport, recordWebVital } from "./telemetry.ts";
 import { ApiError, sendError, COMMON_HEADERS } from "./errors.ts";
 import {
   createAdminSession,
@@ -19,19 +21,22 @@ import {
   validateAnalyticsDays,
   validateCreateRows,
   validateDeleteIds,
+  validateErrorReport,
   validatePageView,
   validatePdf,
   validateResumeLanguage,
   validateRowId,
   validateUpdateRow,
+  validateVitalBeacon,
 } from "./validation.ts";
 
 /**
  * API do portfólio como Edge Function única. Mantém o contrato da API antiga
  * (`{ error: { code, message } }`, rotas `/api/...`), só que o backend agora
  * é todo no Supabase: Auth (JWT), Postgres (conteúdo + analytics) e Storage
- * (currículos).
- */
+ * (currículos). POST /errors e /vitals recebem telemetria do cliente;
+ * as rotas de administração escrevem a trilha em `admin_audit_log`.
+  */
 
 export function parseRoute(pathname: string): string {
   // O front chama `${PORTFOLIO_ADMIN_API_URL}/api/...`; na edge a URL completa é
@@ -117,8 +122,17 @@ export async function handleRequest(request: Request): Promise<Response> {
     const client = getSupabaseClient();
 
     if (route === "/session" && request.method === "GET") {
-      const email = await requireAdministrator(request);
-      return respond(200, createAdminSession(email), corsHeaders);
+      const audit = createAdminAuditEntry("session");
+      try {
+        audit.email = await requireAdministrator(request);
+        audit.outcome = "ok";
+        audit.statusCode = 200;
+        await recordAdminAudit(client, audit);
+        return respond(200, createAdminSession(audit.email), corsHeaders);
+      } catch (error) {
+        await recordAdminAuditFailure(client, audit, error);
+        throw error;
+      }
     }
 
     if (route === "/resumes" && request.method === "GET") {
@@ -133,6 +147,24 @@ export async function handleRequest(request: Request): Promise<Response> {
       requireJsonContentType(request);
       const pageView = validatePageView(parseJsonBody(await readRawBody(request)));
       await recordPageView(pageView, client);
+      return respond(204, null, corsHeaders);
+    }
+
+    if (route === "/errors" && request.method === "POST") {
+      requireJsonContentType(request);
+      const report = validateErrorReport(parseJsonBody(await readRawBody(request)));
+      await recordErrorReport(client, report, {
+        userAgent: request.headers.get("user-agent") ?? "",
+      });
+      return respond(204, null, corsHeaders);
+    }
+
+    if (route === "/vitals" && request.method === "POST") {
+      requireJsonContentType(request);
+      const vital = validateVitalBeacon(parseJsonBody(await readRawBody(request)));
+      await recordWebVital(client, vital, {
+        userAgent: request.headers.get("user-agent") ?? "",
+      });
       return respond(204, null, corsHeaders);
     }
 
@@ -154,21 +186,46 @@ export async function handleRequest(request: Request): Promise<Response> {
     }
 
     if (route === "/rows" && ["POST", "PUT", "DELETE"].includes(request.method)) {
-      await requireAdministrator(request);
-      requireJsonContentType(request);
-      const supabase = requireSupabaseClient();
+      const audit = createAdminAuditEntry("content_rows");
+      try {
+        audit.email = await requireAdministrator(request);
+        requireJsonContentType(request);
+        const supabase = requireSupabaseClient();
 
-      if (request.method === "POST") {
-        const rows = validateCreateRows(parseJsonBody(await readRawBody(request)));
-        return respond(200, await createContentRows(supabase, rows), corsHeaders);
+        if (request.method === "POST") {
+          const rows = validateCreateRows(parseJsonBody(await readRawBody(request)));
+          audit.sections = rows.map((row) => row.key);
+          // A seção é a unidade de escrita (rewriteSection): `row_count` é a
+          // contagem de seções do pedido, não das linhas físicas da tabela.
+          const created = await createContentRows(supabase, rows);
+          audit.rowCount = created.length;
+          audit.outcome = "ok";
+          audit.statusCode = 200;
+          await recordAdminAudit(supabase, audit);
+          return respond(200, created, corsHeaders);
+        }
+        if (request.method === "PUT") {
+          const row = validateUpdateRow(parseJsonBody(await readRawBody(request)));
+          audit.sections = [row.key];
+          const updated = await updateContentRow(supabase, row);
+          audit.rowCount = 1;
+          audit.outcome = "ok";
+          audit.statusCode = 200;
+          await recordAdminAudit(supabase, audit);
+          return respond(200, updated, corsHeaders);
+        }
+        const ids = validateDeleteIds(parseJsonBody(await readRawBody(request)));
+        audit.sections = [...ids];
+        await deleteContentRows(supabase, ids);
+        audit.rowCount = ids.length;
+        audit.outcome = "ok";
+        audit.statusCode = 204;
+        await recordAdminAudit(supabase, audit);
+        return respond(204, null, corsHeaders);
+      } catch (error) {
+        await recordAdminAuditFailure(client, audit, error);
+        throw error;
       }
-      if (request.method === "PUT") {
-        const row = validateUpdateRow(parseJsonBody(await readRawBody(request)));
-        return respond(200, await updateContentRow(supabase, row), corsHeaders);
-      }
-      const ids = validateDeleteIds(parseJsonBody(await readRawBody(request)));
-      await deleteContentRows(supabase, ids);
-      return respond(204, null, corsHeaders);
     }
 
     const resumeMatch = route.match(/^\/resumes\/([^/]+)$/);
@@ -177,19 +234,29 @@ export async function handleRequest(request: Request): Promise<Response> {
       return await resumeDownloadResponse(client, language, corsHeaders);
     }
     if (resumeMatch && request.method === "POST") {
-      await requireAdministrator(request);
-      requirePdfContentType(request);
-      const contentLength = request.headers.get("content-length");
-      if (
-        contentLength &&
-        (!/^\d+$/.test(contentLength) || Number(contentLength) > 10 * 1024 * 1024)
-      ) {
-        throw new RequestTooLargeError("PDF exceeds the 10 MB limit.");
+      const audit = createAdminAuditEntry("resume");
+      try {
+        audit.email = await requireAdministrator(request);
+        requirePdfContentType(request);
+        const contentLength = request.headers.get("content-length");
+        if (
+          contentLength &&
+          (!/^\d+$/.test(contentLength) || Number(contentLength) > 10 * 1024 * 1024)
+        ) {
+          throw new RequestTooLargeError("PDF exceeds the 10 MB limit.");
+        }
+        const language = validateResumeLanguage(decodeURIComponent(resumeMatch[1]));
+        audit.detail = { language, contentLength: contentLength ? Number(contentLength) : null };
+        const pdf = validatePdf(await readRawBody(request));
+        await saveResumeFile(client, language, pdf);
+        audit.outcome = "ok";
+        audit.statusCode = 200;
+        await recordAdminAudit(client, audit);
+        return respond(200, { language, message: "Resume uploaded." }, corsHeaders);
+      } catch (error) {
+        await recordAdminAuditFailure(client, audit, error);
+        throw error;
       }
-      const language = validateResumeLanguage(decodeURIComponent(resumeMatch[1]));
-      const pdf = validatePdf(await readRawBody(request));
-      await saveResumeFile(client, language, pdf);
-      return respond(200, { language, message: "Resume uploaded." }, corsHeaders);
     }
 
     throw new ApiError(404, "NOT_FOUND", "Endpoint was not found.");

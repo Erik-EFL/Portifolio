@@ -67,7 +67,7 @@ Status das issues deste spec (evidência detalhada no board):
   **CORRIGIDOS**: novo passo `grayscale[75] = #A6A6A6` (5.19:1) em `dark.textMuted` e
   `<main>` no `RootLayout`. Preview: a11y **100**.
 - **NOVO — robots.txt ausente**: `/robots.txt` caía no fallback SPA (HTML → "128 errors").
-  **CORRIGIDO**: plugin `robots` no `vite.config.js` gera o arquivo no build com o mesmo
+  **CORRIGIDO**: plugin `robots` no `vite.config.mjs` gera o arquivo no build com o mesmo
   `%SITE_URL%` do sitemap (fonte única). Re-run pendente do deploy.
 
 Ordem vigente (supersede a lista do fim do arquivo): **P0-01 (DNS/Pages/envs) → deploy da

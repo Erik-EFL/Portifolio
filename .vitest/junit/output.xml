@@ -1,0 +1,197 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="84" failures="0" errors="0" time="9.2020178">
+    <testsuite name="src/pages/Admin/Admin.access.test.tsx" timestamp="2026-12-09T18:31:12.104Z" hostname="erik-pc" tests="9" failures="0" errors="0" skipped="0" time="0.3779156">
+        <testcase classname="src/pages/Admin/Admin.access.test.tsx" name="Admin / AccessState &gt; card de estado tem papel de status e título/mensagem acessíveis" time="0.0708412">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.access.test.tsx" name="Admin / AdminAccessGate &gt; enquanto a sessão é verificada o editor fica oculto e o logout disponível" time="0.0552987">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.access.test.tsx" name="Admin / AdminAccessGate &gt; negativa (403) do servidor vira acesso negado sem nova tentativa" time="0.0203803">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.access.test.tsx" name="Admin / AdminAccessGate &gt; falha técnica (500) vira estado indisponível com recuperação" time="0.0905628">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.access.test.tsx" name="Admin / AdminAccessGate &gt; erro fora do formato da API mantém o painel de pé com a mensagem genérica" time="0.0312759">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.access.test.tsx" name="Admin / AdminAccessGate &gt; autoriza quando o servidor confirma a mesma conta (comparação sem caixa/espaços)" time="0.0301606">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.access.test.tsx" name="Admin / AdminAccessGate &gt; nega quando o papel não é administrador" time="0.030927">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.access.test.tsx" name="Admin / AdminAccessGate &gt; nega quando o servidor devolve uma conta diferente" time="0.0169219">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.access.test.tsx" name="Admin / AdminAccessGate &gt; nega com resposta inválida do servidor" time="0.0298665">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/Admin/Admin.analytics.test.tsx" timestamp="2026-12-09T18:31:12.109Z" hostname="erik-pc" tests="3" failures="0" errors="0" skipped="0" time="1.1568578">
+        <testcase classname="src/pages/Admin/Admin.analytics.test.tsx" name="AnalyticsPanel &gt; mostra os totais e a origem dos acessos" time="0.0886109">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.analytics.test.tsx" name="AnalyticsPanel &gt; explica o vazio em vez de mostrar gráfico sem dados" time="0.0253258">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.analytics.test.tsx" name="AnalyticsPanel &gt; mostra o erro da API sem derrubar o painel" time="1.0417335">
+            <system-err>
+Query data cannot be undefined. Please make sure to return a value other than undefined from your query function. Affected query key: [&quot;analytics-summary&quot;,30]
+
+            </system-err>
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/Admin/Admin.console.test.tsx" timestamp="2026-12-09T18:31:12.111Z" hostname="erik-pc" tests="9" failures="0" errors="0" skipped="0" time="2.1520505">
+        <testcase classname="src/pages/Admin/Admin.console.test.tsx" name="Admin / AdminConsole (carregando e com falha) &gt; enquanto as linhas carregam, as escritas ficam bloqueadas" time="0.1456586">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.console.test.tsx" name="Admin / AdminConsole (carregando e com falha) &gt; erro da API esconde escritas e o botão Tentar de novo recupera" time="1.1351938">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.console.test.tsx" name="Admin / AdminConsole (online) &gt; lista a marca, o estado servidor/fallback de cada seção e o usuário" time="0.1100883">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.console.test.tsx" name="Admin / AdminConsole (online) &gt; trocar de seção e abrir a visão de acessos" time="0.1248558">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.console.test.tsx" name="Admin / AdminConsole (online) &gt; salvar seção sem linha cria no servidor e semeia o cache" time="0.1715676">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.console.test.tsx" name="Admin / AdminConsole (online) &gt; salvar seção com linha atualiza a existente (update, não create)" time="0.0901803">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.console.test.tsx" name="Admin / AdminConsole (online) &gt; excluir pede confirmação e remove a linha do servidor" time="0.0936113">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.console.test.tsx" name="Admin / AdminConsole (online) &gt; cancelar a confirmação não envia exclusão" time="0.1083203">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.console.test.tsx" name="Admin / AdminConsole (online) &gt; linha sem ID bloqueia a exclusão com aviso" time="0.1710268">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/Admin/Admin.editors.test.tsx" timestamp="2026-12-09T18:31:12.112Z" hostname="erik-pc" tests="23" failures="0" errors="0" skipped="0" time="1.5807428">
+        <testcase classname="src/pages/Admin/Admin.editors.test.tsx" name="Admin / FieldEditor (roteamento por tipo) &gt; array de objetos usa o editor de lista de objetos" time="0.0872667">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.editors.test.tsx" name="Admin / FieldEditor (roteamento por tipo) &gt; array de strings usa o editor de listas de linhas" time="0.0070609">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.editors.test.tsx" name="Admin / FieldEditor (roteamento por tipo) &gt; número vira input numérico editável" time="0.1119632">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.editors.test.tsx" name="Admin / FieldEditor (roteamento por tipo) &gt; booleano vira checkbox e reporta o novo estado" time="0.0622628">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.editors.test.tsx" name="Admin / FieldEditor (roteamento por tipo) &gt; texto vai ao InlineInput" time="0.0038996">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.editors.test.tsx" name="Admin / FieldEditor (roteamento por tipo) &gt; valor fora dos tipos escalar cai no InlineInput com o JSON do valor" time="0.0033993">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.editors.test.tsx" name="Admin / ObjectListEditor &gt; editar nome e nível aplica o patch na linha certa" time="0.193991">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.editors.test.tsx" name="Admin / ObjectListEditor &gt; remover linha conserva as outras" time="0.0627043">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.editors.test.tsx" name="Admin / ObjectListEditor &gt; adicionar linha espelha os tipos do exemplo na nova linha" time="0.0619743">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.editors.test.tsx" name="Admin / ObjectListEditor &gt; lista vazia vem com uma nova linha com nome em branco" time="0.0461873">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.editors.test.tsx" name="Admin / StringListEditor &gt; linhas não-texto saem serializadas" time="0.00177">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.editors.test.tsx" name="Admin / StringListEditor &gt; digitar, adicionar e remover linhas" time="0.2766966">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.editors.test.tsx" name="Admin / ItemEditor &gt; edita o título e os campos, sem duplicar o título" time="0.0026652">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.editors.test.tsx" name="Admin / ItemEditor &gt; item sem título mostra o índice e edita os campos" time="0.073739">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.editors.test.tsx" name="Admin / ItemEditor &gt; remove o item pelo botão de lixeira" time="0.0319727">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.editors.test.tsx" name="Admin / createItemTemplate &gt; templates por chave de seção" time="0.0003317">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.editors.test.tsx" name="Admin / SkillsListEditor &gt; uma lista única: título base, tradução opcional e contagem" time="0.0321202">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.editors.test.tsx" name="Admin / SkillsListEditor &gt; tradução de skill grava na entrada e limpar apaga a chave" time="0.1704596">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.editors.test.tsx" name="Admin / SkillsListEditor &gt; adicionar skill segue o padrão da categoria (com nível/sem nível)" time="0.1136931">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.editors.test.tsx" name="Admin / SkillsListEditor &gt; remover skill e categoria" time="0.1220216">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.editors.test.tsx" name="Admin / VisualEditor &gt; seção fora de formato avisa para consertar o JSON" time="0.0014816">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.editors.test.tsx" name="Admin / VisualEditor &gt; seção de skills usa a lista única e cria categoria pelo template" time="0.0620018">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.editors.test.tsx" name="Admin / VisualEditor &gt; seções por idioma mostram blocos, contagem e item criado no template" time="0.0487878">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/Admin/Admin.fields.test.tsx" timestamp="2026-12-09T18:31:12.114Z" hostname="erik-pc" tests="10" failures="0" errors="0" skipped="0" time="0.4272251">
+        <testcase classname="src/pages/Admin/Admin.fields.test.tsx" name="Admin / LevelPicker &gt; renderiza uma barra por nível e o valor atual da escala" time="0.075955">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.fields.test.tsx" name="Admin / LevelPicker &gt; arredonda e limita o valor dentro da escala" time="0.0056905">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.fields.test.tsx" name="Admin / LevelPicker &gt; clique numa barra menor que o atual escolhe aquele nível" time="0.0634564">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.fields.test.tsx" name="Admin / LevelPicker &gt; clique na barra do nível atual volta um nível" time="0.061699">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.fields.test.tsx" name="Admin / LevelPicker &gt; nível parcial pressiona só as barras atingidas" time="0.0046244">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.fields.test.tsx" name="Admin / LevelPicker &gt; escala cheia pressiona todas as barras e marca o valor" time="0.0032727">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.fields.test.tsx" name="Admin / LevelPicker &gt; não deixa clicar quando disabled" time="0.0381334">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.fields.test.tsx" name="Admin / InlineInput &gt; renderiza valor, rótulo acessível e placeholder" time="0.007935">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.fields.test.tsx" name="Admin / InlineInput &gt; emite o texto digitado e atualiza o pai (uso com estado)" time="0.1316578">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.fields.test.tsx" name="Admin / InlineInput &gt; não aceita digitação quando disabled" time="0.0326447">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/Admin/Admin.icons.test.tsx" timestamp="2026-12-09T18:31:12.115Z" hostname="erik-pc" tests="6" failures="0" errors="0" skipped="0" time="0.037555">
+        <testcase classname="src/pages/Admin/Admin.icons.test.tsx" name="Admin / Icon &gt; renderiza svg com atributos decorativos e tamanho default 16" time="0.0197651">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.icons.test.tsx" name="Admin / Icon &gt; repassa o tamanho e a classe informados" time="0.0039392">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.icons.test.tsx" name="Admin / Icon &gt; reparte caminhos compostos (com &quot; M&quot;) em múltiplos &lt;path&gt;" time="0.0065542">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.icons.test.tsx" name="Admin / Icon &gt; renderiza um caminho único sem prefixo extra" time="0.0035636">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.icons.test.tsx" name="Admin / Icon &gt; SECTION_ICONS cobre todas as chaves de seção do banco" time="0.0010295">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.icons.test.tsx" name="Admin / Icon &gt; ICONS tem os glyphs usados pelo painel" time="0.0011424">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/Admin/Admin.resume.test.tsx" timestamp="2026-12-09T18:31:12.116Z" hostname="erik-pc" tests="6" failures="0" errors="0" skipped="0" time="0.7222376">
+        <testcase classname="src/pages/Admin/Admin.resume.test.tsx" name="Admin / ResumeUploader &gt; estado de checagem: sem PDF publicado nem botão de visualizar" time="0.0810049">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.resume.test.tsx" name="Admin / ResumeUploader &gt; sem PDF publicado a dica mostra o aviso de não enviado" time="0.0070743">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.resume.test.tsx" name="Admin / ResumeUploader &gt; com PDF disponível o estado muda e o link de visualização aponta para a API" time="0.0063923">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.resume.test.tsx" name="Admin / ResumeUploader &gt; arquivo não-PDF é recusado sem chamar a API" time="0.0685712">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.resume.test.tsx" name="Admin / ResumeUploader &gt; PDF valido é enviado, avisa sucesso e limpa o arquivo escolhido" time="0.437628">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.resume.test.tsx" name="Admin / ResumeUploader &gt; erro do servidor substitui a dica e mantém o arquivo escolhido" time="0.1199826">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/Admin/Admin.section-editor.test.tsx" timestamp="2026-12-09T18:31:12.117Z" hostname="erik-pc" tests="4" failures="0" errors="0" skipped="0" time="0.5393771">
+        <testcase classname="src/pages/Admin/Admin.section-editor.test.tsx" name="Admin / SectionEditor (skillsDetails) &gt; mostra a lista única com o nome base e a tradução na mesma linha" time="0.0506432">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.section-editor.test.tsx" name="Admin / SectionEditor (skillsDetails) &gt; editar o nome base não cria bloco por idioma (uma fonte só)" time="0.3549348">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.section-editor.test.tsx" name="Admin / SectionEditor (skillsDetails) &gt; preencher o campo de inglês grava a tradução na mesma skill" time="0.1242626">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.section-editor.test.tsx" name="Admin / SectionEditor (skillsDetails) &gt; aceita o valor antigo (dois blocos) e o documento já sai em lista única" time="0.0076117">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/Admin/Admin.sign-in.test.tsx" timestamp="2026-12-09T18:31:12.117Z" hostname="erik-pc" tests="5" failures="0" errors="0" skipped="0" time="2.1592206">
+        <testcase classname="src/pages/Admin/Admin.sign-in.test.tsx" name="Admin / SignInForm &gt; renderiza o formulário de login com os campos e orientações" time="0.0798767">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.sign-in.test.tsx" name="Admin / SignInForm &gt; entrar com credenciais válidas grava o usuário e limpa a senha" time="0.4610013">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.sign-in.test.tsx" name="Admin / SignInForm &gt; erro do servidor de autenticação aparece e não grava usuário" time="0.5100445">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.sign-in.test.tsx" name="Admin / SignInForm &gt; durante a submissão o botão fica desabilitado e com rótulo de progresso" time="0.5451792">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.sign-in.test.tsx" name="Admin / SignInForm &gt; erro anterior sai da tela quando uma nova submissão começa" time="0.5614761">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/Admin/Admin.test.tsx" timestamp="2026-12-09T18:31:12.118Z" hostname="erik-pc" tests="3" failures="0" errors="0" skipped="0" time="0.0403593">
+        <testcase classname="src/pages/Admin/Admin.test.tsx" name="AdminPage &gt; sem usuário mostra o formulário de sign in e marca a página como noindex" time="0.0285803">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.test.tsx" name="AdminPage &gt; com usuário autenticado mostra o gate de acesso com o usuário" time="0.0056379">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.test.tsx" name="AdminPage &gt; troca o idioma das metas quando o idioma ativo muda" time="0.0047059">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/Admin/Admin.utils.test.ts" timestamp="2026-12-09T18:31:12.118Z" hostname="erik-pc" tests="6" failures="0" errors="0" skipped="0" time="0.0084764">
+        <testcase classname="src/pages/Admin/Admin.utils.test.ts" name="getEditorValidation &gt; recusa JSON quebrado" time="0.0034648">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.utils.test.ts" name="getEditorValidation &gt; aceita skills como lista única (uma fonte de verdade)" time="0.000841">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.utils.test.ts" name="getEditorValidation &gt; mantém a tradução embutida na mesma entrada" time="0.0009166">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.utils.test.ts" name="getEditorValidation &gt; aceita o formato antigo e normaliza para a lista única" time="0.0010235">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.utils.test.ts" name="getEditorValidation &gt; recusa skills com item malformado" time="0.0003134">
+        </testcase>
+        <testcase classname="src/pages/Admin/Admin.utils.test.ts" name="getEditorValidation &gt; não aplica nada disso às outras seções" time="0.000268">
+        </testcase>
+    </testsuite>
+</testsuites>

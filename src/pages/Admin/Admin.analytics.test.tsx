@@ -14,7 +14,7 @@ const summary: AnalyticsSummary = {
       date: `2026-10-${day}`.replace('2026-10-3', '2026-11-0'),
       views,
       visitors: views > 0 ? 1 : 0,
-      paths: { home: views, about: 0, skills: 0, projects: 0 },
+      paths: { home: views, about: 0, skills: 0, projects: 0, contact: 0 },
       languages: { ptBR: views, enUS: 0 }
     }
   }),
@@ -22,7 +22,7 @@ const summary: AnalyticsSummary = {
     views: 6,
     visitors: 2,
     days: 30,
-    paths: { home: 5, about: 1, skills: 0, projects: 0 },
+    paths: { home: 5, about: 1, skills: 0, projects: 0, contact: 0 },
     languages: { ptBR: 4, enUS: 2 }
   }
 }

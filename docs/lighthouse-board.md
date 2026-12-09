@@ -74,7 +74,7 @@ Próxima ordem: **P0-01 (DNS no registrador + env do deploy) → produção vál
 - **Passos**:
   1. DNS no registrador: `A` para `@` → `185.199.108.153, 185.199.109.153, 185.199.110.153, 185.199.111.153`; `CNAME` para `www` → `erik-efl.github.io`.
   2. `Settings → Pages → Custom domain = erik-efl.com.br` (esperar o DNS verificar) e ativar `Enforce HTTPS` quando liberar.
-  3. Env do deploy: `PORTFOLIO_SITE_URL=https://erik-efl.com.br` e `VITE_BASE_PATH` vazio/limpo — domínio próprio mora na RAIZ, sem o prefixo `/Portifolio` (comentário do `vite.config.js`: "domínio próprio mora na raiz"; `PORTFOLIO_*` é o prefixo das envs de cliente — regra do `envPrefix`).
+  3. Env do deploy: `PORTFOLIO_SITE_URL=https://erik-efl.com.br` e `VITE_BASE_PATH` vazio/limpo — domínio próprio mora na RAIZ, sem o prefixo `/Portifolio` (comentário do `vite.config.mjs`: "domínio próprio mora na raiz"; `PORTFOLIO_*` é o prefixo das envs de cliente — regra do `envPrefix`).
   4. Re-deploy e validar (`robots.txt`, sitemap, canonical).
 - **AC**: Lighthouse de produção com `finalDisplayedUrl = https://erik-efl.com.br/...`.
 - **Dica de run**: `--chrome-flags="--headless=new --host-resolver-rules=MAP erik-efl.github.io 185.199.108.153"` e conferir `finalDisplayedUrl` no JSON antes de triar.
@@ -83,7 +83,7 @@ Próxima ordem: **P0-01 (DNS no registrador + env do deploy) → produção vál
 
 - **Evidência**: `dist/` sem robots.txt (só sitemap.xml). `/robots.txt` cai no fallback SPA e devolve o HTML → audit reprova ("128 errors" de linhas "Syntax not understood"; em produção: 404 → reprova igual).
 - **Correção**: criar `public/robots.txt` com `User-agent: *` / `Allow: /` / `Sitemap: https://erik-efl.github.io/Portifolio/sitemap.xml` — ou estender o plugin `site-url` para gerar o robots no build com `%SITE_URL%` (mesma fonte da verdade).
-- **Fix aplicado (02/12)**: plugin `robots` no `vite.config.js` gera `dist/robots.txt` no build usando o mesmo `%SITE_URL%` do sitemap (fonte única — trocar de domínio é só o env). Verificado no build: `Sitemap: https://erik-efl.github.io/Portifolio/sitemap.xml` — aponta automático para `erik-efl.com.br` quando o env `PORTFOLIO_SITE_URL` mudar.
+- **Fix aplicado (02/12)**: plugin `robots` no `vite.config.mjs` gera `dist/robots.txt` no build usando o mesmo `%SITE_URL%` do sitemap (fonte única — trocar de domínio é só o env). Verificado no build: `Sitemap: https://erik-efl.github.io/Portifolio/sitemap.xml` — aponta automático para `erik-efl.com.br` quando o env `PORTFOLIO_SITE_URL` mudar.
 - **AC**: re-run (preview e/ou pós-P0-01): `robots-txt` **pass**, SEO → 1.
 
 ## PERF-03 — CLS 0.141 no build (P3 — re-avaliar pós-P0-01)
